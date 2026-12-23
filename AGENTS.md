@@ -11,7 +11,7 @@ Phone number input component for MUI (Material UI), published on NPM as `mui-tel
 ## Commands
 
 - `npm run build` — Build the library
-- `npm run lint` — TypeScript check + ESLint
+- `npm run lint` — TypeScript check + Oxlint
 - `npm test` — Run tests with Vitest
 - `npm run storybook` — Local Storybook dev server
 - `npm run release -- --release-as major|minor|patch` — Bump version with standard-version

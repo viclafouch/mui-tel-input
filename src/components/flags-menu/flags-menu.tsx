@@ -1,12 +1,13 @@
 import React from 'react'
-import FlagMenuItem from '@components/FlagMenuItem/FlagMenuItem'
+import { MemoizedFlagMenuItem } from '@components/flag-menu-item/flag-menu-item'
 import Menu, { type MenuProps } from '@mui/material/Menu'
+import { menuClass } from '@shared/constants/classes'
 import type { MuiTelInputContinent } from '@shared/constants/continents'
 import { ISO_CODES, type MuiTelInputCountry } from '@shared/constants/countries'
 import { DEFAULT_LANG } from '@shared/constants/lang'
 import { filterCountries } from '@shared/helpers/country'
 import { getDisplayNames } from '@shared/helpers/intl'
-import type { GetFlagElement } from '../../index.types'
+import type { GetFlagElement } from '@shared/types/mui-tel-input'
 
 export type FlagsMenuProps = Partial<MenuProps> & {
   isoCode: MuiTelInputCountry | null
@@ -24,9 +25,7 @@ const defaultOnlyCountries: MuiTelInputCountry[] = []
 const defaultContinents: MuiTelInputContinent[] = []
 const defaultPreferredCountries: MuiTelInputCountry[] = []
 
-export const menuClass = 'MuiTelInput-Menu'
-
-const FlagsMenu = ({
+export const FlagsMenu = ({
   anchorEl,
   isoCode,
   onSelectCountry,
@@ -39,7 +38,6 @@ const FlagsMenu = ({
   getFlagElement,
   ...restMenuProps
 }: FlagsMenuProps) => {
-  // eslint-disable-next-line no-restricted-syntax -- Intl.DisplayNames instantiation is expensive
   const displayNames = React.useMemo(() => {
     return getDisplayNames(langOfCountryName)
   }, [langOfCountryName])
@@ -68,7 +66,7 @@ const FlagsMenu = ({
     >
       {countriesFiltered.map((isoCodeItem) => {
         return (
-          <FlagMenuItem
+          <MemoizedFlagMenuItem
             onSelectCountry={onSelectCountry}
             key={isoCodeItem}
             isoCode={isoCodeItem}
@@ -82,5 +80,3 @@ const FlagsMenu = ({
     </Menu>
   )
 }
-
-export default FlagsMenu

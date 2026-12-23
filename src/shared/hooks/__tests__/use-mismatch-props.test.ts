@@ -1,13 +1,13 @@
 import { vi } from 'vitest'
+import { useMismatchProps } from '@shared/hooks/use-mismatch-props'
 import { renderHook } from '@testing-library/react'
-import { useMismatchProps } from '../useMissmatchProps'
 
-describe('hooks/useMissmatchProps', () => {
+describe('hooks/useMismatchProps', () => {
   afterEach(() => {
     vi.restoreAllMocks()
   })
 
-  test('should log.error when default country is included in excludedCountries', () => {
+  it('should log.error when default country is included in excludedCountries', () => {
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
     renderHook(() => {
       return useMismatchProps({
@@ -19,7 +19,7 @@ describe('hooks/useMissmatchProps', () => {
     expect(consoleSpy).toHaveBeenCalledTimes(1)
   })
 
-  test('should log.error when onlyCoutries AND excludedCountries include the same country', () => {
+  it('should log.error when onlyCoutries AND excludedCountries include the same country', () => {
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
     renderHook(() => {
       return useMismatchProps({
@@ -31,7 +31,7 @@ describe('hooks/useMissmatchProps', () => {
     expect(consoleSpy).toHaveBeenCalledTimes(1)
   })
 
-  test('should log.error when onlyCoutries AND excludedCountries include the same country', () => {
+  it('should log.error when onlyCountries does not include the default country', () => {
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
     renderHook(() => {
       return useMismatchProps({
@@ -43,7 +43,7 @@ describe('hooks/useMissmatchProps', () => {
     expect(consoleSpy).toHaveBeenCalledTimes(1)
   })
 
-  test('should log.error when onlyCoutries AND excludedCountries include the same country', () => {
+  it('should log.error when continents do not include the default country', () => {
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
     renderHook(() => {
       return useMismatchProps({

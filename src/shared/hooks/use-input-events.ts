@@ -1,22 +1,21 @@
-import type React from 'react'
+import React from 'react'
 import type { TextFieldProps } from '@mui/material'
 import { putCursorAtEndOfInput } from '@shared/helpers/dom'
 
-type Options = Pick<TextFieldProps, 'onDoubleClick' | 'onCopy' | 'onFocus'> & {
-  inputRef: React.RefObject<HTMLInputElement | null>
-}
+type UseInputEventsParams = Pick<
+  TextFieldProps,
+  'onDoubleClick' | 'onCopy' | 'onFocus'
+>
 
-export function useEvents({
+export function useInputEvents({
   onDoubleClick,
   onCopy,
-  onFocus,
-  inputRef
-}: Options) {
-  const handleDoubleClick = (
-    event: React.MouseEvent<HTMLDivElement, MouseEvent>
-  ) => {
-    const inputElement = inputRef.current as HTMLInputElement
-    inputElement.setSelectionRange(0, inputElement.value.length)
+  onFocus
+}: UseInputEventsParams) {
+  const inputRef = React.useRef<HTMLInputElement | null>(null)
+
+  const handleDoubleClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    inputRef.current?.setSelectionRange(0, inputRef.current.value.length)
     onDoubleClick?.(event)
   }
 
@@ -36,7 +35,7 @@ export function useEvents({
     }
   }
 
-  const handleFocus = (event: React.FocusEvent<HTMLInputElement, Element>) => {
+  const handleFocus = (event: React.FocusEvent<HTMLInputElement>) => {
     if (inputRef.current) {
       putCursorAtEndOfInput(inputRef.current)
     }
@@ -45,6 +44,7 @@ export function useEvents({
   }
 
   return {
+    inputRef,
     handleDoubleClick,
     handleCopy,
     handleFocus

@@ -1,24 +1,31 @@
 import React from 'react'
 import { vi } from 'vitest'
-import { fireEvent, render } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { MuiTelInput, type MuiTelInputInfo } from './index'
 import {
   closeFlagsMenu,
   expectButtonContainsCallingCode,
   expectButtonIsFlagOf,
   expectButtonNotIsFlagOf,
   getButtonElement,
+  getCountryOption,
   getInputElement,
+  queryCountryOption,
   selectCountry,
   typeInInputElement
-} from './testUtils'
-import '@testing-library/jest-dom/vitest'
+} from '@shared/test-utils'
+import { fireEvent, render } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import {
+  MuiTelInput,
+  type MuiTelInputCountry,
+  type MuiTelInputInfo,
+  type MuiTelInputProps
+} from './index'
 
-const MuiTelWrapper = ({
-  onChange,
-  ...rest
-}: React.ComponentProps<typeof MuiTelInput>) => {
+type MuiTelWrapperProps = MuiTelInputProps
+
+const EU_COUNTRIES_COUNT = 53
+
+const MuiTelWrapper = ({ onChange, ...rest }: MuiTelWrapperProps) => {
   const [state, setState] = React.useState<string | undefined>()
 
   const handleChange = (newValue: string, info: MuiTelInputInfo) => {
@@ -30,43 +37,44 @@ const MuiTelWrapper = ({
 }
 
 describe('components/MuiTelInput', () => {
-  test('should render correctly', () => {
+  it('should render correctly', () => {
     render(<MuiTelWrapper />)
+    expect(getInputElement()).toBeInTheDocument()
   })
 
   describe('props/ref', () => {
-    test('should assign ref object', () => {
+    it('should assign ref object', () => {
       const ref = React.createRef<HTMLDivElement>()
       render(<MuiTelInput value="" ref={ref} />)
-      expect(ref.current).toBeTruthy()
+      expect(ref.current).toBeInstanceOf(HTMLDivElement)
     })
 
-    test('should call ref function', () => {
+    it('should call ref function', () => {
       const ref = vi.fn(() => {})
       render(<MuiTelInput value="" ref={ref} />)
-      expect(ref).toHaveBeenCalled()
+      expect(ref).toHaveBeenCalledWith(expect.any(HTMLDivElement))
     })
   })
 
   describe('props/inputRef', () => {
-    test('should assign or call inputRef prop', () => {
-      const ref = React.createRef<HTMLDivElement>()
+    it('should assign or call inputRef prop', () => {
+      const ref = React.createRef<HTMLInputElement>()
       render(<MuiTelWrapper inputRef={ref} />)
-      expect(ref.current).toBeTruthy()
+      expect(ref.current).toBeInstanceOf(HTMLInputElement)
       const refCallback = vi.fn(() => {})
       render(<MuiTelWrapper inputRef={refCallback} />)
-      expect(refCallback).toHaveBeenCalled()
+      expect(refCallback).toHaveBeenCalledWith(expect.any(HTMLInputElement))
     })
   })
 
   describe('prop/defaultCountry', () => {
-    test('should displayed the calling code of the defaultCuntry prop', () => {
+    it('should displayed the calling code of the defaultCuntry prop', () => {
       render(<MuiTelWrapper defaultCountry="FR" />)
       const inputElement = getInputElement()
       expect(inputElement.value).toBe('+33')
     })
 
-    test('should update the inputValue if the defaultCountry prop changes', () => {
+    it('should update the inputValue if the defaultCountry prop changes', () => {
       const { rerender } = render(<MuiTelWrapper defaultCountry="FR" />)
       expect(getInputElement().value).toBe('+33')
       rerender(<MuiTelWrapper defaultCountry="BE" />)
@@ -75,21 +83,21 @@ describe('components/MuiTelInput', () => {
   })
 
   describe('prop/disableDropdown', () => {
-    test('should not displayed the button if disableDropdown is true', () => {
+    it('should not displayed the button if disableDropdown is true', () => {
       const screen = render(<MuiTelWrapper disableDropdown />)
       const button = screen.queryByRole('button')
-      expect(button).toBe(null)
+      expect(button).toBeNull()
     })
   })
 
   describe('prop/disableFormatting', () => {
-    test('should not format initial value if disableFormatting is true', () => {
+    it('should not format initial value if disableFormatting is true', () => {
       render(<MuiTelWrapper disableFormatting value="+33626" />)
       expectButtonIsFlagOf('FR')
       expect(getInputElement().value).toBe('+33626')
     })
 
-    test('should not format value if disableFormatting is true', async () => {
+    it('should not format value if disableFormatting is true', async () => {
       const callbackOnChange = vi.fn(() => {})
       render(
         <MuiTelWrapper
@@ -113,7 +121,7 @@ describe('components/MuiTelInput', () => {
   })
 
   describe('prop/onDoubleClick', () => {
-    test('should fire the onDoubleClick callback prop', () => {
+    it('should fire the onDoubleClick callback prop', () => {
       const callback = vi.fn(() => {})
       const screen = render(<MuiTelWrapper onDoubleClick={callback} />)
       const input = screen.getByRole('textbox')
@@ -123,7 +131,7 @@ describe('components/MuiTelInput', () => {
   })
 
   describe('prop/onFocus', () => {
-    test('should fire the onFocus callback prop', () => {
+    it('should fire the onFocus callback prop', () => {
       const callback = vi.fn(() => {})
 
       const screen = render(<MuiTelWrapper onFocus={callback} />)
@@ -135,7 +143,7 @@ describe('components/MuiTelInput', () => {
   })
 
   describe('prop/forceCallingCode', () => {
-    test('should not contain +33 in input value, but in adornment', () => {
+    it('should not contain +33 in input value, but in adornment', () => {
       render(
         <MuiTelWrapper
           defaultCountry="BE"
@@ -149,7 +157,7 @@ describe('components/MuiTelInput', () => {
       expectButtonContainsCallingCode('33')
     })
 
-    test('should fill correctly the input', async () => {
+    it('should fill correctly the input', async () => {
       render(<MuiTelWrapper defaultCountry="FR" forceCallingCode />)
       await typeInInputElement('626922635')
       expect(getInputElement().value).toBe('6 26 92 26 35')
@@ -157,14 +165,14 @@ describe('components/MuiTelInput', () => {
       expectButtonContainsCallingCode('33')
     })
 
-    test('should display US country if `defaultCountry` is not provided', () => {
+    it('should display US country if `defaultCountry` is not provided', () => {
       render(<MuiTelWrapper forceCallingCode defaultCountry="US" />)
       expectButtonIsFlagOf('US')
       expectButtonContainsCallingCode('1')
       expect(getInputElement().value).toBe('')
     })
 
-    test('should give same value on the onChange callback', async () => {
+    it('should give same value on the onChange callback', async () => {
       const callbackOnChange = vi.fn(() => {})
 
       render(
@@ -185,7 +193,7 @@ describe('components/MuiTelInput', () => {
       })
     })
 
-    test('should update the country and isoCode if the defaultCountry prop changes', () => {
+    it('should update the country and isoCode if the defaultCountry prop changes', () => {
       const { rerender } = render(
         <MuiTelWrapper forceCallingCode defaultCountry="FR" />
       )
@@ -194,9 +202,10 @@ describe('components/MuiTelInput', () => {
       rerender(<MuiTelWrapper forceCallingCode defaultCountry="BE" />)
       expectButtonIsFlagOf('BE')
       expectButtonContainsCallingCode('32')
+      expect(getInputElement().value).toBe('')
     })
 
-    test('should update the inputValue if rerender a new value', () => {
+    it('should update the inputValue if rerender a new value', () => {
       const { rerender } = render(
         <MuiTelWrapper forceCallingCode defaultCountry="US" value="+33626" />
       )
@@ -211,16 +220,17 @@ describe('components/MuiTelInput', () => {
       expect(getInputElement().value).toBe('72 1')
     })
 
-    test('should remove the country code on paste', async () => {
+    it('should remove the country code on paste', async () => {
+      const user = userEvent.setup()
       render(<MuiTelWrapper defaultCountry="FI" forceCallingCode />)
-      await userEvent.click(getInputElement())
-      await userEvent.paste('+358 40 123456')
+      await user.click(getInputElement())
+      await user.paste('+358 40 123456')
       expect(getInputElement().value).toBe('40 123456')
       expectButtonIsFlagOf('FI')
       expectButtonContainsCallingCode('358')
     })
 
-    test('should remove the country code on input', async () => {
+    it('should remove the country code on input', async () => {
       render(<MuiTelWrapper defaultCountry="FI" forceCallingCode />)
       await typeInInputElement('+358 40 123456')
       expect(getInputElement().value).toBe('40 123456')
@@ -228,16 +238,17 @@ describe('components/MuiTelInput', () => {
       expectButtonContainsCallingCode('358')
     })
 
-    test('should remove the country code on paste, non-default country', async () => {
+    it('should remove the country code on paste, non-default country', async () => {
+      const user = userEvent.setup()
       render(<MuiTelWrapper defaultCountry="SE" forceCallingCode />)
-      await userEvent.click(getInputElement())
-      await userEvent.paste('+358 40 123456')
+      await user.click(getInputElement())
+      await user.paste('+358 40 123456')
       expect(getInputElement().value).toBe('40 123456')
       expectButtonIsFlagOf('FI')
       expectButtonContainsCallingCode('358')
     })
 
-    test('should remove the country code on input, non-default country', async () => {
+    it('should remove the country code on input, non-default country', async () => {
       render(<MuiTelWrapper defaultCountry="SE" forceCallingCode />)
       await typeInInputElement('+358 40 123456')
       expect(getInputElement().value).toBe('40 123456')
@@ -245,9 +256,11 @@ describe('components/MuiTelInput', () => {
       expectButtonContainsCallingCode('358')
     })
   })
+})
 
+describe('components/MuiTelInput selection and value props', () => {
   describe('prop/onChange', () => {
-    test('should call onChange callback when the defaultCountry prop changes', () => {
+    it('should call onChange callback when the defaultCountry prop changes', () => {
       const callbackOnChange = vi.fn(() => {})
       const { rerender } = render(
         <MuiTelWrapper defaultCountry="FR" onChange={callbackOnChange} />
@@ -265,7 +278,7 @@ describe('components/MuiTelInput', () => {
       })
     })
 
-    test('should call the onChange callback when we select a different country', async () => {
+    it('should call the onChange callback when we select a different country', async () => {
       const callbackOnChange = vi.fn(() => {})
       render(<MuiTelWrapper defaultCountry="FR" onChange={callbackOnChange} />)
       await selectCountry('BE')
@@ -279,27 +292,28 @@ describe('components/MuiTelInput', () => {
       })
     })
 
-    test('should not call the onChange callback prop when we select the same country', async () => {
+    it('should not call the onChange callback prop when we select the same country', async () => {
       const callbackOnChange = vi.fn(() => {})
       render(<MuiTelWrapper defaultCountry="BE" onChange={callbackOnChange} />)
       await selectCountry('BE')
       expect(callbackOnChange).not.toHaveBeenCalled()
     })
 
-    test('should call the onChange callback prop when user type a number', async () => {
+    it('should call the onChange callback prop when user type a number', async () => {
       const callbackOnChange = vi.fn(() => {})
       render(<MuiTelWrapper defaultCountry="BE" onChange={callbackOnChange} />)
-      await typeInInputElement('626')
-      expect(callbackOnChange).toHaveBeenCalledTimes(3)
+      const typedDigits = '626'
+      await typeInInputElement(typedDigits)
+      expect(callbackOnChange).toHaveBeenCalledTimes(typedDigits.length)
     })
 
-    test('should not call onChange on mount with a prop value', () => {
+    it('should not call onChange on mount with a prop value', () => {
       const callbackOnChange = vi.fn(() => {})
       render(<MuiTelWrapper value="+328732" onChange={callbackOnChange} />)
       expect(callbackOnChange).not.toHaveBeenCalled()
     })
 
-    test('should not call onChange if prop value has changed', () => {
+    it('should not call onChange if prop value has changed', () => {
       const callbackOnChange = vi.fn(() => {})
       const { rerender } = render(
         <MuiTelWrapper value="+328732" onChange={callbackOnChange} />
@@ -308,7 +322,7 @@ describe('components/MuiTelInput', () => {
       expect(callbackOnChange).not.toHaveBeenCalled()
     })
 
-    test('should get correct params from the onChange callback', async () => {
+    it('should get correct params from the onChange callback', async () => {
       const callbackOnChange = vi.fn(() => {})
       render(<MuiTelWrapper onChange={callbackOnChange} />)
       await typeInInputElement('+33626')
@@ -322,7 +336,7 @@ describe('components/MuiTelInput', () => {
       })
     })
 
-    test('should get correct numberType from the onChange callback', async () => {
+    it('should get correct numberType from the onChange callback', async () => {
       const callbackOnChange = vi.fn(() => {})
       render(<MuiTelWrapper onChange={callbackOnChange} />)
       await typeInInputElement('+12133734253')
@@ -338,16 +352,16 @@ describe('components/MuiTelInput', () => {
   })
 
   describe('prop/focusOnSelectCountry', () => {
-    test('should auto focus when focusOnSelectCountry is true and select country', async () => {
+    it('should auto focus when focusOnSelectCountry is true and select country', async () => {
       render(<MuiTelWrapper focusOnSelectCountry />)
       await selectCountry('FR')
 
-      expect(document.activeElement).toBe(getInputElement())
+      expect(getInputElement()).toHaveFocus()
     })
   })
 
   describe('prop/disabled', () => {
-    test('should button and input be disabled when disabled props is true', () => {
+    it('should button and input be disabled when disabled props is true', () => {
       render(<MuiTelWrapper disabled />)
       expect(getInputElement()).toBeDisabled()
       expect(getButtonElement()).toBeDisabled()
@@ -355,15 +369,16 @@ describe('components/MuiTelInput', () => {
   })
 
   describe('prop/excludedCountries', () => {
-    test('should not displayed excluded countries in the flags list', () => {
+    it('should not displayed excluded countries in the flags list', async () => {
+      const user = userEvent.setup()
       const screen = render(<MuiTelWrapper excludedCountries={['FR', 'BE']} />)
-      fireEvent.click(getButtonElement())
+      await user.click(getButtonElement())
       expect(screen.getAllByRole('option').length).toBeGreaterThan(0)
-      expect(screen.queryByTestId('option-FR')).toBeFalsy()
-      expect(screen.queryByTestId('option-BE')).toBeFalsy()
+      expect(queryCountryOption('FR')).toBeNull()
+      expect(queryCountryOption('BE')).toBeNull()
     })
 
-    test('should not display excluded country flag and not format the value', async () => {
+    it('should not display excluded country flag and not format the value', async () => {
       render(<MuiTelWrapper excludedCountries={['FR']} />)
       await typeInInputElement('+33 6 26')
       expect(getInputElement().value).toBe('+33626')
@@ -372,33 +387,34 @@ describe('components/MuiTelInput', () => {
   })
 
   describe('prop/onlyCountries', () => {
-    test('should not accept FR value if is not an only country', async () => {
+    it('should not accept FR value if is not an only country', async () => {
       render(<MuiTelWrapper onlyCountries={['BE']} />)
       await typeInInputElement('+33 6 26')
       expect(getInputElement().value).toBe('+33626')
       expectButtonNotIsFlagOf('FR')
     })
 
-    test('should only displayed only countries', () => {
-      const screen = render(
-        <MuiTelWrapper onlyCountries={['FR', 'BE', 'GB']} />
-      )
-      fireEvent.click(getButtonElement())
-      expect(screen.getByTestId('option-FR')).toBeTruthy()
-      expect(screen.getByTestId('option-BE')).toBeTruthy()
-      expect(screen.getByTestId('option-GB')).toBeTruthy()
-      expect(screen.getAllByRole('option').length).toBe(3)
+    it('should only displayed only countries', async () => {
+      const onlyCountries: MuiTelInputCountry[] = ['FR', 'BE', 'GB']
+      const user = userEvent.setup()
+      const screen = render(<MuiTelWrapper onlyCountries={onlyCountries} />)
+      await user.click(getButtonElement())
+      expect(getCountryOption('FR')).toBeInTheDocument()
+      expect(getCountryOption('BE')).toBeInTheDocument()
+      expect(getCountryOption('GB')).toBeInTheDocument()
+      expect(screen.getAllByRole('option')).toHaveLength(onlyCountries.length)
     })
   })
 
   describe('prop/continents', () => {
-    test('should only displayed the correct countries of the country', () => {
+    it('should only displayed the correct countries of the country', async () => {
+      const user = userEvent.setup()
       const screen = render(<MuiTelWrapper continents={['EU']} />)
-      fireEvent.click(getButtonElement())
-      expect(screen.getAllByRole('option').length).toBe(53)
+      await user.click(getButtonElement())
+      expect(screen.getAllByRole('option')).toHaveLength(EU_COUNTRIES_COUNT)
     })
 
-    test('should not accept FR number when continents not include EU', async () => {
+    it('should not accept FR number when continents not include EU', async () => {
       render(<MuiTelWrapper continents={['SA']} />)
       await typeInInputElement('+33 6 26')
       expectButtonNotIsFlagOf('FR')
@@ -407,20 +423,20 @@ describe('components/MuiTelInput', () => {
   })
 
   describe('prop/value', () => {
-    test('should work if value is undefined', () => {
+    it('should work if value is undefined', () => {
       const { rerender } = render(<MuiTelWrapper value={undefined} />)
       rerender(<MuiTelWrapper value="+32" />)
       expect(getInputElement().value).toBe('+32')
       expectButtonIsFlagOf('BE')
     })
 
-    test('should show value even if the phone number is invalid', () => {
+    it('should show value even if the phone number is invalid', () => {
       render(<MuiTelWrapper defaultCountry="US" value="+132323232322323" />)
       expectButtonIsFlagOf('US')
       expect(getInputElement().value).toBe('+1 32323232322323')
     })
 
-    test('should display the calling code when the value prop become empty', () => {
+    it('should display the calling code when the value prop become empty', () => {
       const { rerender } = render(
         <MuiTelWrapper defaultCountry="BE" value="+328732" />
       )
@@ -429,7 +445,7 @@ describe('components/MuiTelInput', () => {
       expectButtonIsFlagOf('BE')
     })
 
-    test('should change the input value if value prop has been updated', () => {
+    it('should change the input value if value prop has been updated', () => {
       const { rerender } = render(
         <MuiTelWrapper defaultCountry="BE" value="+328732" />
       )
@@ -438,7 +454,7 @@ describe('components/MuiTelInput', () => {
       expect(getInputElement().value).toBe('+32 87 32 76 7')
     })
 
-    test('should change the country if prop value has changed with new country', () => {
+    it('should change the country if prop value has changed with new country', () => {
       const { rerender } = render(
         <MuiTelWrapper defaultCountry="BE" value="+328732" />
       )
@@ -447,29 +463,34 @@ describe('components/MuiTelInput', () => {
       expectButtonIsFlagOf('FR')
     })
   })
+})
 
-  describe('Flags Menu', () => {
-    test('should open flags menu', () => {
+describe('components/MuiTelInput interactions', () => {
+  describe('flags Menu', () => {
+    it('should open flags menu', async () => {
+      const user = userEvent.setup()
       const screen = render(<MuiTelWrapper />)
-      expect(screen.queryByRole('listbox')).toBeFalsy()
-      fireEvent.click(getButtonElement())
-      expect(screen.getByRole('listbox')).toBeTruthy()
+      expect(screen.queryByRole('listbox')).toBeNull()
+      await user.click(getButtonElement())
+      expect(screen.getByRole('listbox')).toBeInTheDocument()
     })
 
-    test('should close flags menu', async () => {
+    it('should close flags menu', async () => {
+      const user = userEvent.setup()
       const screen = render(<MuiTelWrapper />)
-      fireEvent.click(getButtonElement())
-      expect(screen.getByRole('listbox')).toBeTruthy()
+      await user.click(getButtonElement())
+      expect(screen.getByRole('listbox')).toBeInTheDocument()
       await closeFlagsMenu()
-      expect(screen.queryByRole('listbox')).toBeFalsy()
+      expect(screen.queryByRole('listbox')).toBeNull()
     })
 
-    test('should anchor to input element ignoring helper text', () => {
+    it('should anchor to input element ignoring helper text', async () => {
+      const user = userEvent.setup()
       const screen = render(
         <MuiTelWrapper helperText="helpertext" onlyCountries={['US', 'GB']} />
       )
       const inputElement = getInputElement()
-      fireEvent.click(getButtonElement())
+      await user.click(getButtonElement())
 
       const inputRect = inputElement.getBoundingClientRect()
       const menuRect = screen.getByRole('listbox').getBoundingClientRect()
@@ -480,13 +501,13 @@ describe('components/MuiTelInput', () => {
     })
   })
 
-  test('should display in correct format FR number', async () => {
+  it('should display in correct format FR number', async () => {
     render(<MuiTelWrapper defaultCountry="FR" />)
     const { result } = await typeInInputElement('626922631')
     expect(result).toBe('+33 6 26 92 26 31')
   })
 
-  test('should display the new calling of the new selected country flag, keeping original number', async () => {
+  it('should display the new calling of the new selected country flag, keeping original number', async () => {
     render(<MuiTelWrapper disableFormatting />)
     await typeInInputElement('+33626922631')
     expectButtonIsFlagOf('FR')
@@ -495,66 +516,72 @@ describe('components/MuiTelInput', () => {
     expectButtonIsFlagOf('BE')
   })
 
-  test('should change flag if we change the calling code', async () => {
+  it('should change flag if we change the calling code', async () => {
+    const user = userEvent.setup()
     render(<MuiTelWrapper defaultCountry="FR" />)
-    await userEvent.clear(getInputElement())
+    await user.clear(getInputElement())
     const { result } = await typeInInputElement('32')
     expect(result).toBe('+32')
     expectButtonIsFlagOf('BE')
   })
 
-  test('should select the value of the input when double click on it', () => {
+  it('should select the value of the input when double click on it', () => {
     render(<MuiTelWrapper defaultCountry="FR" />)
     const inputElement = getInputElement()
     fireEvent.doubleClick(inputElement)
     expect(inputElement.selectionStart).toBe(0)
-    expect(inputElement.selectionEnd).toBe(3)
+    expect(inputElement.selectionEnd).toBe('+33'.length)
   })
 
-  test('should reset value to calling code if the prop value become empty AND the defaultCountry change', async () => {
+  it('should reset value to calling code if the prop value become empty AND the defaultCountry change', async () => {
+    const user = userEvent.setup()
     const { rerender } = render(
       <MuiTelWrapper defaultCountry="BE" value="+328732" />
     )
     const inputElement = getInputElement()
-    await userEvent.clear(inputElement)
+    await user.clear(inputElement)
     rerender(<MuiTelWrapper defaultCountry="FR" value="" />)
     expect(getInputElement().value).toBe('+33')
     expectButtonIsFlagOf('FR')
   })
 
   describe('shared calling codes', () => {
-    test('should preserve selected country when calling code is shared (#185)', async () => {
+    it('should preserve selected country when calling code is shared (#185)', async () => {
       render(<MuiTelWrapper defaultCountry="US" />)
       expectButtonIsFlagOf('US')
       await selectCountry('CA')
       expectButtonIsFlagOf('CA')
       await typeInInputElement('6135551234')
       expectButtonIsFlagOf('CA')
+      expect(getInputElement().value).toBe('+1 613 555 1234')
     })
 
-    test('should preserve country in onChange info for shared calling codes (#181)', async () => {
-      const callbackOnChange = vi.fn()
+    it('should preserve country in onChange info for shared calling codes (#181)', async () => {
+      const callbackOnChange =
+        vi.fn<NonNullable<MuiTelInputProps['onChange']>>()
       render(<MuiTelWrapper defaultCountry="US" onChange={callbackOnChange} />)
       await selectCountry('CA')
       await typeInInputElement('6135551234')
-      const lastCall = callbackOnChange.mock.calls.at(-1)!
-      expect(lastCall[1].countryCode).toBe('CA')
+      const lastInfo = callbackOnChange.mock.lastCall?.[1]
+      expect(lastInfo?.countryCode).toBe('CA')
     })
 
-    test('should preserve selected country with forceCallingCode for shared codes (#190)', async () => {
+    it('should preserve selected country with forceCallingCode for shared codes (#190)', async () => {
       render(
         <MuiTelWrapper defaultCountry="GP" forceCallingCode disableFormatting />
       )
       expectButtonIsFlagOf('GP')
       await typeInInputElement('690123456')
       expectButtonIsFlagOf('GP')
+      expect(getInputElement().value).toBe('690123456')
     })
   })
 
-  test('should reset clean correctly the value', async () => {
+  it('should reset clean correctly the value', async () => {
+    const user = userEvent.setup()
     render(<MuiTelWrapper defaultCountry="FR" disableFormatting />)
     const inputElement = getInputElement()
-    await userEvent.clear(inputElement)
+    await user.clear(inputElement)
     await typeInInputElement('2')
     await selectCountry('BE')
     expect(getInputElement().value).toBe('+32')

@@ -1,11 +1,10 @@
 import React from 'react'
 import { getDefaultFlagElement, getDefaultImgProps } from '@shared/helpers/flag'
-import { render } from '@testing-library/react'
-import Flag from './Flag'
-import '@testing-library/jest-dom/vitest'
+import { render, screen } from '@testing-library/react'
+import { Flag } from './flag'
 
 describe('components/Flag', () => {
-  test('should render correctly', () => {
+  it('should render correctly', () => {
     render(
       <Flag isoCode="FR">
         {getDefaultFlagElement('FR', {
@@ -15,10 +14,14 @@ describe('components/Flag', () => {
         })}
       </Flag>
     )
+    expect(screen.getByRole('presentation')).toHaveAttribute(
+      'src',
+      'https://flagcdn.com/w40/fr.webp'
+    )
   })
 
-  test('should render children', () => {
-    const screen = render(<Flag isoCode="FR">test</Flag>)
-    expect(screen.container).toHaveTextContent('test')
+  it('should render children', () => {
+    const { container } = render(<Flag isoCode="FR">test</Flag>)
+    expect(container).toHaveTextContent('test')
   })
 })

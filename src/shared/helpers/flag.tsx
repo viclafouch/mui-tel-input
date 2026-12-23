@@ -1,7 +1,18 @@
 import React from 'react'
 import unknownFlag from '@assets/unknown-flag.png'
+import { flagImgClass } from '@shared/constants/classes'
 import { FLAGS_SVG } from '@shared/constants/flags'
-import type { GetFlagElement, MuiTelInputCountry } from '../../index.types'
+import type {
+  GetFlagElement,
+  MuiTelInputCountry
+} from '@shared/types/mui-tel-input'
+
+const FLAGPEDIA_IMAGES_URL = 'https://flagcdn.com/w40'
+
+type GetDefaultImgPropsParams = {
+  isoCode: MuiTelInputCountry
+  countryName: string
+}
 
 const getDefaultImageSrc = (isoCode: MuiTelInputCountry) => {
   if (isoCode === 'TA' || isoCode === 'AC') {
@@ -11,18 +22,10 @@ const getDefaultImageSrc = (isoCode: MuiTelInputCountry) => {
     }[isoCode]
   }
 
-  // see https://flagpedia.net/download/api
-  return `https://flagcdn.com/w40/${isoCode.toLowerCase()}.webp`
+  return `${FLAGPEDIA_IMAGES_URL}/${isoCode.toLowerCase()}.webp`
 }
 
-export const flagImgClass = 'MuiTelInput-FlagImg'
-
-export const getDefaultImgProps = ({
-  isoCode
-}: {
-  isoCode: MuiTelInputCountry
-  countryName: string
-}) => {
+export const getDefaultImgProps = ({ isoCode }: GetDefaultImgPropsParams) => {
   return {
     src: getDefaultImageSrc(isoCode),
     loading: 'lazy',
@@ -36,7 +39,7 @@ export const getDefaultFlagElement: GetFlagElement = (
   isoCode,
   { countryName }
 ) => {
-  // eslint-disable-next-line jsx-a11y/alt-text -- alt is spread from getDefaultImgProps
+  // oxlint-disable-next-line jsx-a11y/alt-text -- the alt comes from getDefaultImgProps
   return <img {...getDefaultImgProps({ isoCode, countryName })} />
 }
 

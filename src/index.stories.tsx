@@ -5,7 +5,7 @@ import { ISO_CODES } from '@shared/constants/countries'
 import type { Meta, StoryFn } from '@storybook/react-vite'
 import { classes, MuiTelInput, type MuiTelInputProps } from './index'
 
-export default {
+const meta = {
   title: 'MuiTelInput',
   component: MuiTelInput,
   argTypes: {
@@ -29,7 +29,7 @@ export default {
       options: [true, false],
       control: { type: 'boolean' }
     },
-    excludeCountries: {
+    excludedCountries: {
       options: ISO_CODES,
       control: { type: 'object' }
     },
@@ -42,10 +42,19 @@ export default {
       control: { type: 'object' }
     }
   }
-} as Meta<typeof MuiTelInput>
+} satisfies Meta<typeof MuiTelInput>
 
-export const Primary: StoryFn<typeof MuiTelInput> = (args) => {
-  const { value, ...rest } = args
+export default meta
+
+const getFlagImage: NonNullable<MuiTelInputProps['getFlagElement']> = (
+  isoCode,
+  { imgProps }
+) => {
+  // oxlint-disable-next-line jsx-a11y/alt-text -- the alt comes from imgProps
+  return <img {...imgProps} />
+}
+
+export const Primary: StoryFn<typeof MuiTelInput> = ({ value, ...rest }) => {
   const [state, setState] = React.useState<string | undefined>()
 
   const handleChange = (
@@ -59,10 +68,7 @@ export const Primary: StoryFn<typeof MuiTelInput> = (args) => {
     <MuiTelInput
       {...rest}
       value={state}
-      getFlagElement={(isoCode, { imgProps }) => {
-        // eslint-disable-next-line jsx-a11y/alt-text
-        return <img {...imgProps} />
-      }}
+      getFlagElement={getFlagImage}
       forceCallingCode
       focusOnSelectCountry
       FlagIconButtonProps={{ 'aria-label': 'Select country' }}
@@ -80,10 +86,10 @@ const WithStyledFlag = styled(MuiTelInput)`
   }
 `
 
-export const CustomizationByClassNameConstant: StoryFn<typeof MuiTelInput> = (
-  args
-) => {
-  const { value, ...rest } = args
+export const CustomizationByClassNameConstant: StoryFn<typeof MuiTelInput> = ({
+  value,
+  ...rest
+}) => {
   const [state, setState] = React.useState<string | undefined>()
 
   const handleChange = (
@@ -106,10 +112,7 @@ export const CustomizationByClassNameConstant: StoryFn<typeof MuiTelInput> = (
       <WithStyledFlag
         {...rest}
         value={state}
-        getFlagElement={(isoCode, { imgProps }) => {
-          // eslint-disable-next-line jsx-a11y/alt-text
-          return <img {...imgProps} />
-        }}
+        getFlagElement={getFlagImage}
         forceCallingCode
         defaultCountry="FR"
         preferredCountries={['FR']}

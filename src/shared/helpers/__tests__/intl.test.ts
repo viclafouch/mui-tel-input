@@ -1,5 +1,4 @@
-import { getDisplayNames } from '../intl'
-import '@testing-library/jest-dom/vitest'
+import { getDisplayNames } from '@shared/helpers/intl'
 
 describe('helpers/intl', () => {
   describe('getDisplayNames', () => {

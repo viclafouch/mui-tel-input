@@ -1,9 +1,9 @@
 import React from 'react'
-import { type MuiTelInputProps } from '../../index.types'
+import type { MuiTelInputProps } from '@shared/types/mui-tel-input'
 
-type Options = Pick<MuiTelInputProps, 'disableDropdown' | 'disabled'>
+type UseAnchorParams = Pick<MuiTelInputProps, 'disableDropdown' | 'disabled'>
 
-export function useAnchor({ disabled, disableDropdown }: Options) {
+export function useAnchor({ disabled, disableDropdown }: UseAnchorParams) {
   const anchorRef = React.useRef<HTMLDivElement | null>(null)
   const [anchorEl, setAnchorEl] = React.useState<HTMLDivElement | null>(null)
 

@@ -7,10 +7,10 @@ export function matchIsArray(
   return filled ? isArray && value.length > 0 : isArray
 }
 
-export function getFirstIntersection<T extends unknown[]>(
-  arrayA: T,
-  arrayB: T
-): T[number] | null {
+export function getFirstIntersection<TArray extends unknown[]>(
+  arrayA: TArray,
+  arrayB: TArray
+): TArray[number] | null {
   return (
     arrayA.find((element) => {
       return arrayB.includes(element)

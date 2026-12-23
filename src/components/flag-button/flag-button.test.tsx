@@ -4,11 +4,10 @@ import {
   getDefaultFlagElement
 } from '@shared/helpers/flag'
 import { render } from '@testing-library/react'
-import FlagButton from './FlagButton'
-import '@testing-library/jest-dom/vitest'
+import { FlagButton } from './flag-button'
 
 describe('components/FlagButton', () => {
-  test('should have aria-expanded to true', () => {
+  it('should have aria-expanded to true', () => {
     const screen = render(
       <FlagButton
         getFlagElement={getDefaultFlagElement}
@@ -20,7 +19,7 @@ describe('components/FlagButton', () => {
     expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'true')
   })
 
-  test('should have aria-expanded to false', () => {
+  it('should have aria-expanded to false', () => {
     const screen = render(
       <FlagButton
         getFlagElement={getDefaultFlagElement}
@@ -32,7 +31,7 @@ describe('components/FlagButton', () => {
     expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'false')
   })
 
-  test('should be disabled', () => {
+  it('should be disabled', () => {
     const screen = render(
       <FlagButton
         getFlagElement={getDefaultFlagElement}
@@ -45,7 +44,7 @@ describe('components/FlagButton', () => {
     expect(screen.getByRole('button')).toBeDisabled()
   })
 
-  test('should display unknown flag', () => {
+  it('should display unknown flag', () => {
     const screen = render(
       <FlagButton
         getFlagElement={getDefaultFlagElement}
@@ -58,7 +57,7 @@ describe('components/FlagButton', () => {
     expect(screen.getByRole('img')).toHaveAccessibleName('test')
   })
 
-  test('should display element flag', () => {
+  it('should display element flag', () => {
     const screen = render(
       <FlagButton
         getFlagElement={() => {

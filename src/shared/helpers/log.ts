@@ -1,6 +1,6 @@
-export function log(...args: Parameters<Console['error']>) {
+export function log(...args: unknown[]) {
+  // oxlint-disable-next-line node/no-process-env -- the bundler of the consumer replaces process.env.NODE_ENV
   if (process.env.NODE_ENV !== 'production') {
-    // eslint-disable-next-line no-console -- dev-only logging for mismatch prop warnings
     console.error(...args)
   }
 }

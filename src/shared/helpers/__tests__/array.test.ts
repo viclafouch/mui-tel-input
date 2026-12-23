@@ -1,5 +1,5 @@
 import { expect } from 'vitest'
-import { getFirstIntersection, matchIsArray } from '../array'
+import { getFirstIntersection, matchIsArray } from '@shared/helpers/array'
 
 describe('helpers/array', () => {
   describe('matchIsArray', () => {
@@ -11,7 +11,7 @@ describe('helpers/array', () => {
       expect(matchIsArray([2])).toBe(true)
     })
 
-    test.each([
+    it.each([
       { value: {} },
       { value: '' },
       { value: 1 },
@@ -29,7 +29,7 @@ describe('helpers/array', () => {
     })
 
     it('should return null', () => {
-      expect(getFirstIntersection([2], [])).toBe(null)
+      expect(getFirstIntersection([2], [])).toBeNull()
     })
   })
 })

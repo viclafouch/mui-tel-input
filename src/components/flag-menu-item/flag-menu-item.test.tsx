@@ -2,34 +2,35 @@ import React from 'react'
 import { vi } from 'vitest'
 import MenuList from '@mui/material/MenuList'
 import { getDefaultFlagElement } from '@shared/helpers/flag'
-import { getDisplayNames } from '@shared/helpers/intl'
-import { fireEvent, render } from '@testing-library/react'
-import FlagMenuItem from './FlagMenuItem'
-import '@testing-library/jest-dom/vitest'
+import { getFlagIn } from '@shared/test-utils'
+import { render } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoizedFlagMenuItem } from './flag-menu-item'
 
 describe('components/FlagMenuItem', () => {
-  test('should have aria-expanded to true', () => {
+  it('should have aria-expanded to true', async () => {
+    const user = userEvent.setup()
     const callback = vi.fn(() => {})
     const screen = render(
       <MenuList>
-        <FlagMenuItem
-          countryName={getDisplayNames('en').of('FR') as string}
+        <MemoizedFlagMenuItem
+          countryName="France"
           isoCode="FR"
           getFlagElement={getDefaultFlagElement}
           onSelectCountry={callback}
         />
       </MenuList>
     )
-    fireEvent.click(screen.getByRole('option'))
-    expect(callback).toHaveBeenCalled()
+    await user.click(screen.getByRole('option'))
+    expect(callback).toHaveBeenCalledWith('FR')
   })
 
-  test('should contain the correct text and the flag', () => {
+  it('should contain the correct text and the flag', () => {
     const callback = vi.fn(() => {})
     const screen = render(
       <MenuList>
-        <FlagMenuItem
-          countryName={getDisplayNames('en').of('FR') as string}
+        <MemoizedFlagMenuItem
+          countryName="France"
           getFlagElement={getDefaultFlagElement}
           isoCode="FR"
           onSelectCountry={callback}
@@ -38,15 +39,15 @@ describe('components/FlagMenuItem', () => {
     )
     expect(screen.getByRole('option')).toHaveTextContent('+33')
     expect(screen.getByRole('option')).toHaveTextContent('France')
-    expect(screen.getByTestId('FR')).toBeTruthy()
+    expect(getFlagIn(screen.getByRole('option'), 'FR')).toBeInTheDocument()
   })
 
-  test('should display the translated country name', () => {
+  it('should display the translated country name', () => {
     const callback = vi.fn(() => {})
     const screen = render(
       <MenuList>
-        <FlagMenuItem
-          countryName={getDisplayNames('en').of('BE') as string}
+        <MemoizedFlagMenuItem
+          countryName="Belgium"
           getFlagElement={getDefaultFlagElement}
           isoCode="BE"
           onSelectCountry={callback}
@@ -56,12 +57,12 @@ describe('components/FlagMenuItem', () => {
     expect(screen.getByRole('option')).toHaveTextContent('Belgium')
   })
 
-  test('should display element flag with correct alt property', () => {
+  it('should display element flag with correct alt property', () => {
     const callback = vi.fn(() => {})
     const screen = render(
       <MenuList>
-        <FlagMenuItem
-          countryName={getDisplayNames('en').of('BE') as string}
+        <MemoizedFlagMenuItem
+          countryName="Belgium"
           getFlagElement={(isoCode, { countryName }) => {
             return <img src="/" alt={countryName} />
           }}

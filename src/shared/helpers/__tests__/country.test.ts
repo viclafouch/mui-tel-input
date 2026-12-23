@@ -1,11 +1,17 @@
 import { expect } from 'vitest'
 import type { MuiTelInputCountry } from '@shared/constants/countries'
 import { DEFAULT_LANG } from '@shared/constants/lang'
-import { filterCountries, sortAlphabeticallyCountryCodes } from '../country'
-import { getDisplayNames } from '../intl'
+import {
+  filterCountries,
+  sortAlphabeticallyCountryCodes
+} from '@shared/helpers/country'
+import { getDisplayNames } from '@shared/helpers/intl'
 
 const COUNTRIES: readonly MuiTelInputCountry[] = ['BE', 'FR', 'US', 'VE']
 const COUNTRIES_DISPLAY_NAME = getDisplayNames(DEFAULT_LANG)
+
+const EU_AND_SA_COUNTRIES_COUNT = 67
+const EXCLUDED_COUNTRIES_COUNT = 3
 
 describe('helpers/country', () => {
   describe('filterCountries', () => {
@@ -14,6 +20,7 @@ describe('helpers/country', () => {
         filterCountries(COUNTRIES, COUNTRIES_DISPLAY_NAME, {})
       ).toBeInstanceOf(Array)
     })
+
     it('should return the exact same array when no filters options', () => {
       expect(
         filterCountries(COUNTRIES, COUNTRIES_DISPLAY_NAME, {})
@@ -34,14 +41,15 @@ describe('helpers/country', () => {
         filterCountries(COUNTRIES, COUNTRIES_DISPLAY_NAME, {
           excludedCountries: ['FR']
         })
-      ).toEqual(['BE', 'US', 'VE'])
+      ).toStrictEqual(['BE', 'US', 'VE'])
     })
+
     it('should only contain FR when only FR', () => {
       expect(
         filterCountries(COUNTRIES, COUNTRIES_DISPLAY_NAME, {
           onlyCountries: ['FR']
         })
-      ).toEqual(['FR'])
+      ).toStrictEqual(['FR'])
     })
 
     it('should only contain BE when onlyCountries is BE and even exclude BE', () => {
@@ -50,15 +58,15 @@ describe('helpers/country', () => {
           onlyCountries: ['BE'],
           excludedCountries: ['BE']
         })
-      ).toEqual(['BE'])
+      ).toStrictEqual(['BE'])
     })
 
     it('should only contain EU and SA countries', () => {
       expect(
         filterCountries(COUNTRIES, COUNTRIES_DISPLAY_NAME, {
           continents: ['EU', 'SA']
-        }).length
-      ).toBe(67)
+        })
+      ).toHaveLength(EU_AND_SA_COUNTRIES_COUNT)
     })
 
     it('should only contain EU and SA countries except excluded countries', () => {
@@ -66,8 +74,8 @@ describe('helpers/country', () => {
         filterCountries(COUNTRIES, COUNTRIES_DISPLAY_NAME, {
           continents: ['EU', 'SA'],
           excludedCountries: ['BE', 'FR', 'VE']
-        }).length
-      ).toBe(64)
+        })
+      ).toHaveLength(EU_AND_SA_COUNTRIES_COUNT - EXCLUDED_COUNTRIES_COUNT)
     })
 
     it('should only contain onlyCountries even with continents filled', () => {
@@ -76,17 +84,16 @@ describe('helpers/country', () => {
           continents: ['EU', 'SA'],
           onlyCountries: ['BE', 'FR', 'VE']
         })
-      ).toEqual(['BE', 'FR', 'VE'])
+      ).toStrictEqual(['BE', 'FR', 'VE'])
     })
   })
 
   describe('sortAlphabeticallyCountryCodes', () => {
-    it('should sort alphabetically', () => {
-      const countries = ['FR', 'BE', 'CA'] as MuiTelInputCountry[]
+    it('should sort alphabetically by translated name', () => {
+      const countries: MuiTelInputCountry[] = ['FR', 'BE', 'CA']
       const displayNames = new Intl.DisplayNames('fr', {
         type: 'region'
       })
-      // Belgique / Canada / France
       expect(
         sortAlphabeticallyCountryCodes(countries, displayNames)
       ).toStrictEqual(['BE', 'CA', 'FR'])

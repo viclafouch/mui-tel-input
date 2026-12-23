@@ -1,7 +1,7 @@
 import React from 'react'
 import { AsYouType } from 'libphonenumber-js'
 import type { MuiTelInputContinent } from '@shared/constants/continents'
-import { COUNTRIES, type MuiTelInputCountry } from '@shared/constants/countries'
+import type { MuiTelInputCountry } from '@shared/constants/countries'
 import { matchIsArray } from '@shared/helpers/array'
 import {
   getCallingCodeOfCountry,
@@ -9,14 +9,17 @@ import {
   matchIsSharedCallingCode
 } from '@shared/helpers/country'
 import { removeOccurrence } from '@shared/helpers/string'
-import type { MuiTelInputInfo, MuiTelInputReason } from '../../index.types'
+import type {
+  MuiTelInputInfo,
+  MuiTelInputReason
+} from '@shared/types/mui-tel-input'
 
 type UsePhoneDigitsParams = {
   value: string
-  onChange?: (value: string, info: MuiTelInputInfo) => void
-  defaultCountry?: MuiTelInputCountry
   forceCallingCode: boolean
   disableFormatting: boolean
+  onChange?: (value: string, info: MuiTelInputInfo) => void
+  defaultCountry?: MuiTelInputCountry
   excludedCountries?: MuiTelInputCountry[]
   onlyCountries?: MuiTelInputCountry[]
   continents?: MuiTelInputContinent[]
@@ -28,25 +31,27 @@ type State = {
 }
 
 type GetInitialStateParams = {
-  defaultCountry?: MuiTelInputCountry
   initialValue: string
   forceCallingCode: boolean
   disableFormatting: boolean
+  defaultCountry?: MuiTelInputCountry
 }
 
-export function getInitialState(params: GetInitialStateParams): State {
-  const { defaultCountry, initialValue, disableFormatting, forceCallingCode } =
-    params
-
+export function getInitialState({
+  defaultCountry,
+  initialValue,
+  disableFormatting,
+  forceCallingCode
+}: GetInitialStateParams): State {
   const fallbackValue = defaultCountry
-    ? `+${COUNTRIES[defaultCountry]?.[0] as string}`
+    ? `+${getCallingCodeOfCountry(defaultCountry)}`
     : ''
 
   const asYouType = new AsYouType(defaultCountry)
   let inputValue = asYouType.input(initialValue)
 
   if (forceCallingCode && inputValue === '+' && defaultCountry) {
-    inputValue = `+${COUNTRIES[defaultCountry]?.[0] as string}`
+    inputValue = `+${getCallingCodeOfCountry(defaultCountry)}`
   }
 
   const phoneNumberValue = asYouType.getNumberValue()
@@ -69,10 +74,8 @@ type Filters = {
 
 function matchIsIsoCodeAccepted(
   isoCode: MuiTelInputCountry,
-  filters: Filters
+  { excludedCountries, onlyCountries, continents }: Filters
 ): boolean {
-  const { excludedCountries, onlyCountries, continents } = filters
-
   if (
     matchIsArray(excludedCountries, true) &&
     excludedCountries.includes(isoCode)
@@ -94,7 +97,48 @@ function matchIsIsoCodeAccepted(
   return true
 }
 
-export default function usePhoneDigits({
+type GetInputInfoParams = {
+  asYouType: AsYouType
+  reason: MuiTelInputReason
+  countryOverride?: MuiTelInputCountry | null
+}
+
+function getInputInfo({
+  asYouType,
+  reason,
+  countryOverride
+}: GetInputInfoParams): MuiTelInputInfo {
+  return {
+    countryCallingCode: asYouType.getCallingCode() || null,
+    countryCode:
+      countryOverride !== undefined
+        ? countryOverride
+        : asYouType.getCountry() || null,
+    nationalNumber: asYouType.getNationalNumber(),
+    numberType: asYouType.getNumber()?.getType() ?? null,
+    numberValue: asYouType.getNumberValue() || null,
+    reason
+  }
+}
+
+function makeSureStartWithPlusOrEmpty(inputValue: string): string {
+  return inputValue.startsWith('+') || inputValue === ''
+    ? inputValue
+    : `+${inputValue}`
+}
+
+function makeSureStartWithPlusIsoCode(
+  inputValue: string,
+  country: MuiTelInputCountry | null
+): string {
+  if (inputValue.startsWith('+') || inputValue === '') {
+    return inputValue
+  }
+
+  return country ? `+${getCallingCodeOfCountry(country)}${inputValue}` : '+'
+}
+
+export function usePhoneDigits({
   value,
   onChange,
   defaultCountry,
@@ -108,7 +152,6 @@ export default function usePhoneDigits({
     defaultCountry || null
   )
   const asYouTypeRef = React.useRef<AsYouType>(new AsYouType(defaultCountry))
-  const inputRef = React.useRef<HTMLInputElement | null>(null)
   const [previousDefaultCountry, setPreviousDefaultCountry] = React.useState<
     MuiTelInputCountry | undefined
   >(defaultCountry)
@@ -127,17 +170,11 @@ export default function usePhoneDigits({
     reason: MuiTelInputReason,
     countryOverride?: MuiTelInputCountry | null
   ): MuiTelInputInfo => {
-    return {
-      countryCallingCode: asYouTypeRef.current.getCallingCode() || null,
-      countryCode:
-        countryOverride !== undefined
-          ? countryOverride
-          : asYouTypeRef.current.getCountry() || null,
-      nationalNumber: asYouTypeRef.current.getNationalNumber(),
-      numberType: asYouTypeRef.current.getNumber()?.getType() ?? null,
-      numberValue: asYouTypeRef.current.getNumberValue() || null,
-      reason
-    }
+    return getInputInfo({
+      asYouType: asYouTypeRef.current,
+      reason,
+      countryOverride
+    })
   }
 
   const matchIsIsoCodeValid = (isoCode: MuiTelInputCountry | null) => {
@@ -157,50 +194,28 @@ export default function usePhoneDigits({
     return asYouTypeRef.current.input(inputValue)
   }
 
-  const makeSureStartWithPlusOrEmpty = (inputValue: string): string => {
-    return inputValue.startsWith('+') || inputValue === ''
-      ? inputValue
-      : `+${inputValue}`
-  }
+  const getCountryAfterInput = (
+    typedCountry: MuiTelInputCountry | undefined
+  ): MuiTelInputCountry | null => {
+    const previousCountry = previousCountryRef.current
 
-  const makeSureStartWithPlusIsoCode = (
-    inputValue: string,
-    country: MuiTelInputCountry
-  ): string => {
-    return inputValue.startsWith('+') || inputValue === ''
-      ? inputValue
-      : `+${getCallingCodeOfCountry(country)}${inputValue}`
+    if (!typedCountry) {
+      return forceCallingCode ? state.isoCode : previousCountry
+    }
+
+    return previousCountry &&
+      matchIsSharedCallingCode(typedCountry, previousCountry)
+      ? previousCountry
+      : typedCountry
   }
 
   const onInputChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
     const inputValue = forceCallingCode
-      ? makeSureStartWithPlusIsoCode(
-          event.target.value,
-          state.isoCode as MuiTelInputCountry
-        )
+      ? makeSureStartWithPlusIsoCode(event.target.value, state.isoCode)
       : makeSureStartWithPlusOrEmpty(event.target.value)
 
     const formattedValue = typeNewValue(inputValue)
-    const newCountryCode = asYouTypeRef.current.getCountry()
-    const previousCountry = previousCountryRef.current
-
-    let country: MuiTelInputCountry | null
-
-    if (newCountryCode) {
-      if (
-        previousCountry &&
-        matchIsSharedCallingCode(newCountryCode, previousCountry)
-      ) {
-        country = previousCountry
-      } else {
-        country = newCountryCode
-      }
-    } else if (forceCallingCode) {
-      country = state.isoCode as MuiTelInputCountry
-    } else {
-      country = previousCountry
-    }
-
+    const country = getCountryAfterInput(asYouTypeRef.current.getCountry())
     const numberValue = asYouTypeRef.current.getNumberValue() || ''
 
     previousCountryRef.current = country
@@ -232,6 +247,7 @@ export default function usePhoneDigits({
 
   React.useEffect(() => {
     if (value !== previousValue) {
+      // oxlint-disable-next-line react/set-state-in-effect -- the controlled value prop resets the typed state
       setPreviousValue(value)
       const newState = getInitialState({
         initialValue: value,
@@ -260,6 +276,7 @@ export default function usePhoneDigits({
 
   React.useEffect(() => {
     if (defaultCountry !== previousDefaultCountry) {
+      // oxlint-disable-next-line react/set-state-in-effect -- the state follows the defaultCountry change that onChange announces below
       setPreviousDefaultCountry(defaultCountry)
       asYouTypeRef.current = new AsYouType(defaultCountry)
       const { inputValue, isoCode } = getInitialState({
@@ -271,7 +288,11 @@ export default function usePhoneDigits({
       setPreviousValue(inputValue)
       asYouTypeRef.current.input(inputValue)
       previousCountryRef.current = asYouTypeRef.current.getCountry() || null
-      onChange?.(inputValue, buildInputInfo('country'))
+      // oxlint-disable-next-line react-doctor/no-pass-data-to-parent -- the public API calls onChange when defaultCountry changes
+      onChange?.(
+        inputValue,
+        getInputInfo({ asYouType: asYouTypeRef.current, reason: 'country' })
+      )
       setState({
         inputValue,
         isoCode
@@ -285,12 +306,12 @@ export default function usePhoneDigits({
     disableFormatting
   ])
 
-  const onCountryChange = (newCountry: MuiTelInputCountry): void => {
-    if (newCountry === state.isoCode) {
+  const onCountryChange = (selectedCountry: MuiTelInputCountry): void => {
+    if (selectedCountry === state.isoCode) {
       return
     }
 
-    const callingCode = COUNTRIES[newCountry]?.[0] as string
+    const callingCode = getCallingCodeOfCountry(selectedCountry)
     const { inputValue, isoCode } = state
     let inputValueWithoutCallingCode = inputValue
 
@@ -310,13 +331,12 @@ export default function usePhoneDigits({
 
     onChange?.(newValue, {
       ...buildInputInfo('country'),
-      // Some country have the same calling code, so we choose what the user has selected
-      countryCode: newCountry
+      countryCode: selectedCountry
     })
-    previousCountryRef.current = newCountry
+    previousCountryRef.current = selectedCountry
     setPreviousValue(newValue)
     setState({
-      isoCode: newCountry,
+      isoCode: selectedCountry,
       inputValue: newValue
     })
   }
@@ -326,7 +346,6 @@ export default function usePhoneDigits({
     isoCode: state.isoCode,
     onInputChange,
     onCountryChange,
-    inputRef,
     buildInputInfo
   }
 }

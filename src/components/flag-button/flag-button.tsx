@@ -1,13 +1,14 @@
 import React from 'react'
-import Flag from '@components/Flag/Flag'
+import { Flag } from '@components/flag/flag'
 import IconButton, { type IconButtonProps } from '@mui/material/IconButton'
+import { flagButtonClass } from '@shared/constants/classes'
 import type { MuiTelInputCountry } from '@shared/constants/countries'
 import { DEFAULT_LANG } from '@shared/constants/lang'
 import { getCallingCodeOfCountry } from '@shared/helpers/country'
 import { getDefaultImgProps } from '@shared/helpers/flag'
 import { getDisplayNames } from '@shared/helpers/intl'
-import type { GetFlagElement } from '../../index.types'
-import { Styled } from './FlagButton.styled'
+import type { GetFlagElement } from '@shared/types/mui-tel-input'
+import { Styled } from './flag-button.styled'
 
 export type FlagButtonProps = IconButtonProps & {
   isoCode: MuiTelInputCountry | null
@@ -19,9 +20,7 @@ export type FlagButtonProps = IconButtonProps & {
   unknownFlagElement: React.ReactNode
 }
 
-export const flagButtonClass = 'MuiTelInput-IconButton'
-
-const FlagButton = ({
+export const FlagButton = ({
   disableDropdown = false,
   forceCallingCode = false,
   langOfCountryName = DEFAULT_LANG,
@@ -32,7 +31,6 @@ const FlagButton = ({
   className,
   ...iconButtonProps
 }: FlagButtonProps) => {
-  // eslint-disable-next-line no-restricted-syntax -- Intl.DisplayNames instantiation is expensive
   const displayNames = React.useMemo(() => {
     return getDisplayNames(langOfCountryName)
   }, [langOfCountryName])
@@ -89,5 +87,3 @@ const FlagButton = ({
     </>
   )
 }
-
-export default FlagButton

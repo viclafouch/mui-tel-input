@@ -2,9 +2,9 @@ import React from 'react'
 import { expect, vi } from 'vitest'
 import { ISO_CODES, type MuiTelInputCountry } from '@shared/constants/countries'
 import { getDefaultFlagElement } from '@shared/helpers/flag'
-import { fireEvent, render, screen } from '@testing-library/react'
-import FlagsMenu from './FlagsMenu'
-import '@testing-library/jest-dom/vitest'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { FlagsMenu } from './flags-menu'
 
 function getAnchorEl() {
   return screen.getByText('My textfield')
@@ -15,7 +15,7 @@ describe('components/FlagsMenu', () => {
     document.body.innerHTML = `<div>My textfield</div>`
   })
 
-  test('should displayed when anchorEl is valid', () => {
+  it('should displayed when anchorEl is valid', () => {
     render(
       <FlagsMenu
         anchorEl={getAnchorEl()}
@@ -24,9 +24,10 @@ describe('components/FlagsMenu', () => {
         onSelectCountry={() => {}}
       />
     )
+    expect(screen.getByRole('listbox')).toBeInTheDocument()
   })
 
-  test('should render correctly', () => {
+  it('should render correctly', () => {
     render(
       <FlagsMenu
         isoCode="FR"
@@ -35,9 +36,10 @@ describe('components/FlagsMenu', () => {
         onSelectCountry={() => {}}
       />
     )
+    expect(screen.queryByRole('listbox')).toBeNull()
   })
 
-  test('should list all countries without filters props', () => {
+  it('should list all countries without filters props', () => {
     render(
       <FlagsMenu
         anchorEl={getAnchorEl()}
@@ -46,13 +48,12 @@ describe('components/FlagsMenu', () => {
         onSelectCountry={() => {}}
       />
     )
-    expect(screen.getAllByRole('option').length).toBe(ISO_CODES.length)
+    expect(screen.getAllByRole('option')).toHaveLength(ISO_CODES.length)
   })
 
-  test('should fire onSelectCountry', () => {
-    const callback = vi.fn((country: MuiTelInputCountry) => {
-      return country
-    })
+  it('should fire onSelectCountry', async () => {
+    const user = userEvent.setup()
+    const callback = vi.fn<(country: MuiTelInputCountry) => void>()
     render(
       <FlagsMenu
         anchorEl={getAnchorEl()}
@@ -61,12 +62,12 @@ describe('components/FlagsMenu', () => {
         onSelectCountry={callback}
       />
     )
-    fireEvent.click(screen.getByText('France'))
+    await user.click(screen.getByText('France'))
     expect(callback).toHaveBeenCalledTimes(1)
     expect(callback).toHaveBeenLastCalledWith('FR')
   })
 
-  test('should list onlyCountries', () => {
+  it('should list onlyCountries', () => {
     render(
       <FlagsMenu
         anchorEl={getAnchorEl()}
@@ -77,11 +78,11 @@ describe('components/FlagsMenu', () => {
       />
     )
     const options = screen.getAllByRole('option')
-    expect(options.length).toBe(1)
+    expect(options).toHaveLength(1)
     expect(options[0].id).toBe('country-FR')
   })
 
-  test('should exclude countries', () => {
+  it('should exclude countries', () => {
     render(
       <FlagsMenu
         anchorEl={getAnchorEl()}
@@ -94,7 +95,7 @@ describe('components/FlagsMenu', () => {
     expect(screen.queryByText('France')).toBeNull()
   })
 
-  test('should display EU countries except FR', () => {
+  it('should display EU countries except FR', () => {
     render(
       <FlagsMenu
         anchorEl={getAnchorEl()}
@@ -107,10 +108,10 @@ describe('components/FlagsMenu', () => {
     )
     expect(screen.queryByText('France')).toBeNull()
     expect(screen.queryByText('Venezuela')).toBeNull()
-    expect(screen.getByText('Belgium')).toBeTruthy()
+    expect(screen.getByText('Belgium')).toBeInTheDocument()
   })
 
-  test('should display onlyCountries and not continents', () => {
+  it('should display onlyCountries and not continents', () => {
     render(
       <FlagsMenu
         anchorEl={getAnchorEl()}
@@ -121,11 +122,11 @@ describe('components/FlagsMenu', () => {
         onSelectCountry={() => {}}
       />
     )
-    expect(screen.getByText('Venezuela')).toBeTruthy()
-    expect(screen.getAllByRole('option').length).toBe(1)
+    expect(screen.getByText('Venezuela')).toBeInTheDocument()
+    expect(screen.getAllByRole('option')).toHaveLength(1)
   })
 
-  test('should highlight preferred countries and in good order', () => {
+  it('should highlight preferred countries and in good order', () => {
     render(
       <FlagsMenu
         anchorEl={getAnchorEl()}
@@ -142,7 +143,7 @@ describe('components/FlagsMenu', () => {
     expect(options[2]).toHaveTextContent('Venezuela')
   })
 
-  test('should highlight preferred countries not excluded', () => {
+  it('should highlight preferred countries not excluded', () => {
     render(
       <FlagsMenu
         anchorEl={getAnchorEl()}

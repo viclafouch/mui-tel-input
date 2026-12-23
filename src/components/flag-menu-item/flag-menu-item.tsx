@@ -1,11 +1,18 @@
 import React from 'react'
-import Flag from '@components/Flag/Flag'
+import { Flag } from '@components/flag/flag'
 import MenuItem, { type MenuItemProps } from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
-import { COUNTRIES, type MuiTelInputCountry } from '@shared/constants/countries'
+import {
+  callingCodeClass,
+  listItemIconFlagClass,
+  listItemTextCountryClass,
+  menuItemClass
+} from '@shared/constants/classes'
+import type { MuiTelInputCountry } from '@shared/constants/countries'
+import { getCallingCodeOfCountry } from '@shared/helpers/country'
 import { getDefaultImgProps } from '@shared/helpers/flag'
-import type { GetFlagElement } from '../../index.types'
-import { Styled } from './FlagsMenuItem.styled'
+import type { GetFlagElement } from '@shared/types/mui-tel-input'
+import { Styled } from './flag-menu-item.styled'
 
 export type FlagMenuItemProps = MenuItemProps & {
   isoCode: MuiTelInputCountry
@@ -14,11 +21,6 @@ export type FlagMenuItemProps = MenuItemProps & {
   getFlagElement: GetFlagElement
 }
 
-export const menuItemClass = 'MuiTelInput-MenuItem'
-export const listItemIconFlagClass = 'MuiTelInput-ListItemIcon-flag'
-export const listItemTextCountryClass = 'MuiTelInput-ListItemText-country'
-export const callingCodeClass = 'MuiTelInput-Typography-calling-code'
-
 const FlagMenuItem = ({
   isoCode,
   onSelectCountry,
@@ -26,7 +28,7 @@ const FlagMenuItem = ({
   getFlagElement,
   ...restMenuItemProps
 }: FlagMenuItemProps) => {
-  const handleClick = (event: React.MouseEvent<HTMLLIElement, MouseEvent>) => {
+  const handleClick = (event: React.MouseEvent<HTMLLIElement>) => {
     event.preventDefault()
     onSelectCountry(isoCode)
   }
@@ -35,6 +37,7 @@ const FlagMenuItem = ({
     <MenuItem
       {...restMenuItemProps}
       onClick={handleClick}
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/role-has-required-aria-props -- the published DOM is a MUI li with the option role
       role="option"
       data-testid={`option-${isoCode}`}
       className={menuItemClass}
@@ -56,11 +59,10 @@ const FlagMenuItem = ({
         color="text.secondary"
         className={callingCodeClass}
       >
-        +{COUNTRIES[isoCode]?.[0]}
+        +{getCallingCodeOfCountry(isoCode)}
       </Typography>
     </MenuItem>
   )
 }
 
-// React.memo is justified: FlagMenuItem renders 240+ times in the country list dropdown
-export default React.memo(FlagMenuItem)
+export const MemoizedFlagMenuItem = React.memo(FlagMenuItem)

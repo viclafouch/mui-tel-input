@@ -7,13 +7,14 @@ import pkg from './package.json' with { type: 'json' }
 const external = [
   ...Object.keys(pkg.peerDependencies ?? {}),
   'react/jsx-runtime',
-  /^@mui\/material\//
+  /^@mui\/material\//u
 ]
 
 export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
+    setupFiles: ['@testing-library/jest-dom/vitest'],
     exclude: [...configDefaults.exclude, '**/dist/**']
   },
   resolve: {
@@ -28,7 +29,7 @@ export default defineConfig({
     minify: true,
     lib: {
       formats: ['es'],
-      entry: resolve(import.meta.dirname, 'src/index.tsx'),
+      entry: resolve(import.meta.dirname, 'src/index.ts'),
       name: 'Mui-tel-input',
       fileName: (format) => {
         return `mui-tel-input.${format}.js`

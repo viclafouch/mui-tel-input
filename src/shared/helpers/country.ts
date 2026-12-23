@@ -17,6 +17,7 @@ type FilterCountriesOptions = {
 }
 
 export function getCallingCodeOfCountry(isoCode: MuiTelInputCountry): string {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- libphonenumber-js types its metadata as any
   return COUNTRIES[isoCode]?.[0] as string
 }
 
@@ -40,7 +41,7 @@ export function sortPreferredCountries(
   countries: readonly MuiTelInputCountry[],
   preferredCountries: readonly MuiTelInputCountry[]
 ): readonly MuiTelInputCountry[] {
-  return [...new Set(preferredCountries.concat(countries))]
+  return [...new Set([...preferredCountries, ...countries])]
 }
 
 export function getCountriesOfContinents(
@@ -78,8 +79,8 @@ export function sortAlphabeticallyCountryCodes(
   displayNames: Intl.DisplayNames
 ): readonly MuiTelInputCountry[] {
   return countryCodes.toSorted((countryCodeA, countryCodeB) => {
-    const countryA = displayNames.of(countryCodeA) as string
-    const countryB = displayNames.of(countryCodeB) as string
+    const countryA = displayNames.of(countryCodeA) ?? countryCodeA
+    const countryB = displayNames.of(countryCodeB) ?? countryCodeB
 
     return countryA.localeCompare(countryB)
   })
@@ -88,11 +89,13 @@ export function sortAlphabeticallyCountryCodes(
 export function filterCountries(
   countries: readonly MuiTelInputCountry[],
   displayNames: Intl.DisplayNames,
-  options: FilterCountriesOptions
+  {
+    onlyCountries,
+    excludedCountries,
+    continents,
+    preferredCountries
+  }: FilterCountriesOptions
 ): readonly MuiTelInputCountry[] {
-  const { onlyCountries, excludedCountries, continents, preferredCountries } =
-    options
-
   if (matchIsArray(onlyCountries, true)) {
     const filteredCountries = sortAlphabeticallyCountryCodes(
       getOnlyCountries(countries, onlyCountries),

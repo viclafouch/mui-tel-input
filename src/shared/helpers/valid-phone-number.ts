@@ -1,11 +1,11 @@
 import { AsYouType, isValidPhoneNumber } from 'libphonenumber-js'
+import type { MuiTelInputContinent } from '@shared/constants/continents'
 import type { MuiTelInputCountry } from '@shared/constants/countries'
 import {
   excludeCountries,
   getOnlyCountries,
   matchContinentsIncludeCountry
 } from '@shared/helpers/country'
-import type { MuiTelInputContinent } from '../../index.types'
 
 export function matchIsValidTel(
   text: string,

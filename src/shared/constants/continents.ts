@@ -2,9 +2,7 @@ import type { MuiTelInputCountry } from '@shared/constants/countries'
 
 export type MuiTelInputContinent = 'EU' | 'AS' | 'NA' | 'SA' | 'OC' | 'AF'
 
-type Continents = {
-  [key in MuiTelInputContinent]: MuiTelInputCountry[]
-}
+type Continents = Record<MuiTelInputContinent, MuiTelInputCountry[]>
 
 export const CONTINENTS: Continents = {
   EU: [

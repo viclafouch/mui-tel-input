@@ -1,5 +1,4 @@
-import { matchIsValidTel } from '../valid-phone-number'
-import '@testing-library/jest-dom/vitest'
+import { matchIsValidTel } from '@shared/helpers/valid-phone-number'
 
 describe('helpers/valid-phone-number', () => {
   describe('matchIsValidTel', () => {

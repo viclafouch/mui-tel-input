@@ -1,6 +1,5 @@
 import { expect } from 'vitest'
-import { removeOccurrence } from '../string'
-import '@testing-library/jest-dom/vitest'
+import { removeOccurrence } from '@shared/helpers/string'
 
 describe('helpers/string', () => {
   describe('removeOccurrence', () => {

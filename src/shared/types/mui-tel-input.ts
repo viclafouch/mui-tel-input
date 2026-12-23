@@ -35,7 +35,7 @@ export type GetFlagElement = (
   }
 ) => MuiTelInputFlagElement
 
-// eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- interface needed for consumer declaration merging
+// oxlint-disable-next-line typescript/consistent-type-definitions -- a consumer extends this interface through declaration merging
 export interface MuiTelInputInfo {
   countryCode: MuiTelInputCountry | null
   countryCallingCode: string | null

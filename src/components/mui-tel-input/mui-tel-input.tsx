@@ -1,57 +1,30 @@
 import React from 'react'
 import ReactDOM from 'react-dom'
-import { flagContainerClass } from '@components/Flag/Flag'
-import FlagButton, { flagButtonClass } from '@components/FlagButton/FlagButton'
-import {
-  callingCodeClass,
-  listItemIconFlagClass,
-  listItemTextCountryClass,
-  menuItemClass
-} from '@components/FlagMenuItem/FlagMenuItem'
-import FlagsMenu, { menuClass } from '@components/FlagsMenu/FlagsMenu'
+import { FlagButton } from '@components/flag-button/flag-button'
+import { FlagsMenu } from '@components/flags-menu/flags-menu'
 import InputAdornment from '@mui/material/InputAdornment'
 import TextField from '@mui/material/TextField'
+import { textFieldClass } from '@shared/constants/classes'
 import {
   getCallingCodeOfCountry,
   getValidCountry
 } from '@shared/helpers/country'
 import {
   defaultUnknownFlagElement,
-  flagImgClass,
   getDefaultFlagElement
 } from '@shared/helpers/flag'
 import { refToRefs } from '@shared/helpers/ref'
 import { removeOccurrence } from '@shared/helpers/string'
-import { useAnchor } from '@shared/hooks/useAnchor'
-import { useEvents } from '@shared/hooks/useEvents'
-import { useMismatchProps } from '@shared/hooks/useMissmatchProps'
-import usePhoneDigits from '@shared/hooks/usePhoneDigits'
+import { useAnchor } from '@shared/hooks/use-anchor'
+import { useInputEvents } from '@shared/hooks/use-input-events'
+import { useMismatchProps } from '@shared/hooks/use-mismatch-props'
+import { usePhoneDigits } from '@shared/hooks/use-phone-digits'
 import type {
-  MuiTelInputContinent,
   MuiTelInputCountry,
-  MuiTelInputFlagElement,
-  MuiTelInputInfo,
-  MuiTelInputProps,
-  MuiTelInputReason
-} from './index.types'
+  MuiTelInputProps
+} from '@shared/types/mui-tel-input'
 
-// eslint-disable-next-line @typescript-eslint/no-deprecated -- Re-exported for backwards compatibility
-export { AsYouType, getNumberType } from 'libphonenumber-js'
-
-export type {
-  MuiTelInputContinent,
-  MuiTelInputCountry,
-  MuiTelInputFlagElement,
-  MuiTelInputInfo,
-  MuiTelInputProps,
-  MuiTelInputReason
-}
-
-export { matchIsValidTel } from '@shared/helpers/valid-phone-number'
-
-export const textFieldClass = 'MuiTelInput-TextField'
-
-const MuiTelInput = (props: MuiTelInputProps) => {
+export const MuiTelInput = (props: MuiTelInputProps) => {
   const {
     forceCallingCode = false,
     onlyCountries,
@@ -89,7 +62,6 @@ const MuiTelInput = (props: MuiTelInputProps) => {
   const {
     onInputChange,
     onCountryChange,
-    inputRef,
     isoCode,
     inputValue,
     buildInputInfo
@@ -109,12 +81,12 @@ const MuiTelInput = (props: MuiTelInputProps) => {
     disableDropdown
   })
 
-  const { handleDoubleClick, handleCopy, handleFocus } = useEvents({
-    onDoubleClick,
-    onCopy,
-    onFocus,
-    inputRef
-  })
+  const { inputRef, handleDoubleClick, handleCopy, handleFocus } =
+    useInputEvents({
+      onDoubleClick,
+      onCopy,
+      onFocus
+    })
 
   const handleChangeCountry = (newCountry: MuiTelInputCountry) => {
     ReactDOM.flushSync(() => {
@@ -144,7 +116,7 @@ const MuiTelInput = (props: MuiTelInputProps) => {
         value={validInputValue}
         ref={refToRefs([propRef])}
         onDoubleClick={handleDoubleClick}
-        // eslint-disable-next-line react-hooks/refs -- refToRefs creates a callback ref, refs are not read during render
+        // oxlint-disable-next-line react/refs -- refToRefs returns a callback ref and reads no ref during render
         inputRef={refToRefs([inputRef, inputRefFromProps])}
         className={`${textFieldClass} ${className || ''}`}
         onChange={onInputChange}
@@ -153,7 +125,7 @@ const MuiTelInput = (props: MuiTelInputProps) => {
         slotProps={{
           htmlInput: {
             onCopy: handleCopy,
-            // eslint-disable-next-line @typescript-eslint/no-misused-spread
+            // oxlint-disable-next-line typescript/no-misused-spread -- MUI types a slot prop as an object or a function, and only the object form is supported
             ...slotProps?.htmlInput
           },
           input: {
@@ -173,7 +145,7 @@ const MuiTelInput = (props: MuiTelInputProps) => {
               </InputAdornment>
             ),
             ref: anchorRef,
-            // eslint-disable-next-line @typescript-eslint/no-misused-spread
+            // oxlint-disable-next-line typescript/no-misused-spread -- MUI types a slot prop as an object or a function, and only the object form is supported
             ...slotProps?.input
           }
         }}
@@ -197,17 +169,3 @@ const MuiTelInput = (props: MuiTelInputProps) => {
     </>
   )
 }
-
-export const classes = {
-  textField: textFieldClass,
-  flagContainer: flagContainerClass,
-  flagImg: flagImgClass,
-  flagButton: flagButtonClass,
-  menu: menuClass,
-  menuItem: menuItemClass,
-  listItemIconFlag: listItemIconFlagClass,
-  listItemTextCountry: listItemTextCountryClass,
-  callingCode: callingCodeClass
-} as const satisfies Record<string, string>
-
-export { MuiTelInput }
