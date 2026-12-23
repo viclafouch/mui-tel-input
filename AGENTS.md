@@ -10,27 +10,27 @@ Phone number input component for MUI (Material UI), published on NPM as `mui-tel
 
 ## Commands
 
-- `npm run build` — Build the library
-- `npm run lint` — TypeScript check + Oxlint
-- `npm test` — Run tests with Vitest
-- `npm run storybook` — Local Storybook dev server
-- `npm run release -- --release-as major|minor|patch` — Bump version with standard-version
+- `pnpm build` — Build the library
+- `pnpm lint` — TypeScript check + Oxlint
+- `pnpm test` — Run tests with Vitest
+- `pnpm storybook` — Local Storybook dev server
+- `pnpm release major|minor|patch` — Build, bump the version, commit and tag
 
 ## Deploy documentation
 
 ```
-cd docs && GIT_USER=viclafouch npx docusaurus deploy
+cd docs && GIT_USER=viclafouch pnpm exec docusaurus deploy
 ```
 
-> **Important:** Never use `pnpm deploy` or `npm run deploy` — `pnpm deploy` is a pnpm workspace command, not Docusaurus. Always use `npx docusaurus deploy` directly.
+> **Important:** Never use `pnpm deploy`: it is a pnpm workspace command, not Docusaurus.
 
 This builds the Docusaurus site and pushes to the `gh-pages` branch. The site is hosted at https://viclafouch.github.io/mui-tel-input/.
 
 ## Release workflow
 
-1. Fix bugs / add features on `master`
-2. Run `npm run release -- --release-as <type>` (builds + bumps version + creates git tag)
-3. `npm publish`
+1. Fix bugs / add features on `main`
+2. Run `pnpm release <type>` (builds + bumps version + creates git tag)
+3. `pnpm publish`
 4. Create a GitHub Release with changelog
 5. Deploy the documentation (see above)
 6. Close related issues on GitHub

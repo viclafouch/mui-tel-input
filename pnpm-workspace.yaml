@@ -1,0 +1,18 @@
+packages:
+  - docs
+
+trustPolicy: no-downgrade
+trustPolicyExcludePrune: true
+
+strictPeerDependencies: true
+
+overrides:
+  '@joshwooding/vite-plugin-react-docgen-typescript>vite:peer': '^8.0.0'
+
+allowBuilds:
+  core-js: false
+  core-js-pure: false
+  esbuild: true
+
+minimumReleaseAgeExclude:
+  - '@viclafouch/*'

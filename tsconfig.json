@@ -16,7 +16,11 @@
     "noEmit": true,
     "jsx": "react-jsx",
     "verbatimModuleSyntax": true,
-    "types": ["vitest/globals", "@testing-library/jest-dom/vitest"],
+    "types": [
+      "@mui/system",
+      "vitest/globals",
+      "@testing-library/jest-dom/vitest"
+    ],
     "paths": {
       "@assets/*": ["./src/assets/*"],
       "@shared/*": ["./src/shared/*"],

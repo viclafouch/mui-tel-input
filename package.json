@@ -41,14 +41,15 @@
   },
   "scripts": {
     "build": "vite build",
-    "lint": "npx tsc && oxlint",
+    "lint": "tsc && oxlint",
     "lint:fix": "oxlint --fix && oxfmt",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "test": "vitest",
-    "release": "standard-version",
+    "preversion": "pnpm build",
+    "release": "pnpm version --message 'chore(release): %s'",
     "coverage": "vitest run --coverage",
     "prepare": "husky"
   },
@@ -60,6 +61,7 @@
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@mui/material": "^9.0.0",
+    "@mui/system": "^9.0.0",
     "@storybook/addon-docs": "^10.3.3",
     "@storybook/addon-links": "^10.3.3",
     "@storybook/react-vite": "^10.3.3",
@@ -82,7 +84,6 @@
     "oxlint-tsgolint": "^7.1.2000",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
-    "standard-version": "^9.5.0",
     "storybook": "^10.3.3",
     "typescript": "^6.0.2",
     "vite": "^8.0.3",
@@ -102,12 +103,11 @@
       "optional": true
     }
   },
-  "standard-version": {
-    "scripts": {
-      "prerelease": "npm run build"
-    },
-    "skip": {
-      "changelog": true
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.29.0",
+      "onFail": "download"
     }
   }
 }

@@ -1,5 +1,5 @@
 {
-  "name": "mui-tel-input",
+  "name": "mui-tel-input-docs",
   "version": "0.0.0",
   "private": true,
   "scripts": {
@@ -21,7 +21,7 @@
     "@docusaurus/types": "^3.9.2",
     "@mdx-js/react": "^3.1.1",
     "clsx": "^2.1.1",
-    "mui-tel-input": "8.0.0",
+    "mui-tel-input": "^11.0.0",
     "prism-react-renderer": "^2.4.1",
     "react": "^19.2.4",
     "react-dom": "^19.2.4"
