@@ -1,6 +1,10 @@
 {
-  "extends": "@docusaurus/tsconfig",
+  "extends": "@viclafouch/tsconfig/vite.json",
   "compilerOptions": {
-    "baseUrl": "."
-  }
+    "types": ["@docusaurus/module-type-aliases", "@docusaurus/theme-classic"],
+    "paths": {
+      "@site/*": ["./*"]
+    }
+  },
+  "include": ["src", "*.ts"]
 }

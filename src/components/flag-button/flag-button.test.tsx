@@ -1,4 +1,5 @@
 import React from 'react'
+import { describe, expect, it } from 'vitest'
 import {
   defaultUnknownFlagElement,
   getDefaultFlagElement
@@ -16,6 +17,7 @@ describe('components/FlagButton', () => {
         isoCode="FR"
       />
     )
+
     expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'true')
   })
 
@@ -28,6 +30,7 @@ describe('components/FlagButton', () => {
         isoCode="FR"
       />
     )
+
     expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'false')
   })
 
@@ -41,6 +44,7 @@ describe('components/FlagButton', () => {
         isoCode="FR"
       />
     )
+
     expect(screen.getByRole('button')).toBeDisabled()
   })
 

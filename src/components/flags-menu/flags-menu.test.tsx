@@ -1,5 +1,5 @@
 import React from 'react'
-import { expect, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { ISO_CODES, type MuiTelInputCountry } from '@shared/constants/countries'
 import { getDefaultFlagElement } from '@shared/helpers/flag'
 import { render, screen } from '@testing-library/react'
@@ -24,6 +24,7 @@ describe('components/FlagsMenu', () => {
         onSelectCountry={() => {}}
       />
     )
+
     expect(screen.getByRole('listbox')).toBeInTheDocument()
   })
 
@@ -36,6 +37,7 @@ describe('components/FlagsMenu', () => {
         onSelectCountry={() => {}}
       />
     )
+
     expect(screen.queryByRole('listbox')).toBeNull()
   })
 
@@ -48,6 +50,7 @@ describe('components/FlagsMenu', () => {
         onSelectCountry={() => {}}
       />
     )
+
     expect(screen.getAllByRole('option')).toHaveLength(ISO_CODES.length)
   })
 
@@ -63,6 +66,7 @@ describe('components/FlagsMenu', () => {
       />
     )
     await user.click(screen.getByText('France'))
+
     expect(callback).toHaveBeenCalledTimes(1)
     expect(callback).toHaveBeenLastCalledWith('FR')
   })
@@ -78,8 +82,9 @@ describe('components/FlagsMenu', () => {
       />
     )
     const options = screen.getAllByRole('option')
+
     expect(options).toHaveLength(1)
-    expect(options[0].id).toBe('country-FR')
+    expect(options[0]).toHaveAttribute('id', 'country-FR')
   })
 
   it('should exclude countries', () => {
@@ -92,6 +97,7 @@ describe('components/FlagsMenu', () => {
         onSelectCountry={() => {}}
       />
     )
+
     expect(screen.queryByText('France')).toBeNull()
   })
 
@@ -106,6 +112,7 @@ describe('components/FlagsMenu', () => {
         onSelectCountry={() => {}}
       />
     )
+
     expect(screen.queryByText('France')).toBeNull()
     expect(screen.queryByText('Venezuela')).toBeNull()
     expect(screen.getByText('Belgium')).toBeInTheDocument()
@@ -122,6 +129,7 @@ describe('components/FlagsMenu', () => {
         onSelectCountry={() => {}}
       />
     )
+
     expect(screen.getByText('Venezuela')).toBeInTheDocument()
     expect(screen.getAllByRole('option')).toHaveLength(1)
   })

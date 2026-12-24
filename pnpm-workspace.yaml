@@ -16,5 +16,8 @@ allowBuilds:
   core-js-pure: false
   esbuild: true
 
+skills:
+  dirs: []
+
 overrides:
-  '@joshwooding/vite-plugin-react-docgen-typescript>vite:peer': '^8.0.0'
+  '@typescript-eslint/*>typescript:peer': '>=4.8.4'

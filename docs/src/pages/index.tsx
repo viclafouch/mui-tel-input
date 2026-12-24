@@ -1,12 +1,12 @@
 import React from 'react'
-import clsx from 'clsx'
+import { clsx } from 'clsx'
 import { MuiTelInput } from 'mui-tel-input'
 import Link from '@docusaurus/Link'
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext'
 import DocusaurusImageUrl from '@site/static/img/logo.svg'
 import Layout from '@theme/Layout'
+import '@site/src/css/index.css'
 import styles from './index.module.css'
-import '../css/index.css'
 
 const HomepageHeader = () => {
   const { siteConfig } = useDocusaurusContext()
@@ -59,4 +59,5 @@ const Home = () => {
   )
 }
 
+// oxlint-disable-next-line import/no-default-export -- Docusaurus reads the default export of a page
 export default Home

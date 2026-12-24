@@ -1,8 +1,8 @@
 import { themes } from 'prism-react-renderer'
-import type * as Preset from '@docusaurus/preset-classic'
+import type { Options } from '@docusaurus/preset-classic'
 import type { Config } from '@docusaurus/types'
 
-const config = {
+export default {
   title: 'MUI tel input',
   tagline:
     'A phone number input designed for the React library MUI built with libphonenumber-js',
@@ -15,17 +15,10 @@ const config = {
     }
   },
   favicon: 'img/favicon.ico',
-
-  // GitHub pages deployment config.
-  // If you aren't using GitHub pages, you don't need these.
   organizationName: 'viclafouch',
   projectName: 'mui-tel-input',
   deploymentBranch: 'gh-pages',
   trailingSlash: true,
-
-  // Even if you don't use internalization, you can use this field to set useful
-  // metadata like html gitlang. For example, if your site is Chinese, you may want
-  // to replace "en" with "zh-Hans".
   i18n: {
     defaultLocale: 'en',
     locales: ['en']
@@ -36,15 +29,15 @@ const config = {
       'classic',
       {
         theme: {
-          customCss: require.resolve('./src/css/custom.css')
+          customCss: './src/css/custom.css'
         },
         docs: {
-          sidebarPath: require.resolve('./sidebars.js')
+          sidebarPath: './sidebars.ts'
         },
         gtag: {
           trackingID: 'G-EYM50LZ40L'
         }
-      } satisfies Preset.Options
+      } satisfies Options
     ]
   ],
 
@@ -89,5 +82,3 @@ const config = {
     }
   }
 } satisfies Config
-
-module.exports = config

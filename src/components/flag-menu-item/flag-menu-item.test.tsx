@@ -1,5 +1,5 @@
 import React from 'react'
-import { vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import MenuList from '@mui/material/MenuList'
 import { getDefaultFlagElement } from '@shared/helpers/flag'
 import { getFlagIn } from '@shared/test-utils'
@@ -22,6 +22,7 @@ describe('components/FlagMenuItem', () => {
       </MenuList>
     )
     await user.click(screen.getByRole('option'))
+
     expect(callback).toHaveBeenCalledWith('FR')
   })
 
@@ -37,6 +38,7 @@ describe('components/FlagMenuItem', () => {
         />
       </MenuList>
     )
+
     expect(screen.getByRole('option')).toHaveTextContent('+33')
     expect(screen.getByRole('option')).toHaveTextContent('France')
     expect(getFlagIn(screen.getByRole('option'), 'FR')).toBeInTheDocument()
@@ -54,6 +56,7 @@ describe('components/FlagMenuItem', () => {
         />
       </MenuList>
     )
+
     expect(screen.getByRole('option')).toHaveTextContent('Belgium')
   })
 

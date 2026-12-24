@@ -61,6 +61,15 @@ export default nextConfig
 
 ## [Documentation](https://viclafouch.github.io/mui-tel-input/)
 
+## Migrate from v11 to v12
+
+The components, their props and the exported names do not change.
+
+- The published file is now `dist/index.js`. An import of `mui-tel-input` stays the same. An import of `mui-tel-input/dist/mui-tel-input.es.js` must become `mui-tel-input`.
+- `package.json` has no `main` field anymore, only `exports`. A tool that does not read `exports`, such as webpack 4, no longer finds the package.
+- `libphonenumber-js` is no longer copied into the published file. Your package manager installs it, and your app shares one copy of it.
+- The published file is no longer minified: the bundler of your app does it.
+
 ## Changelog
 
 Go to [GitHub Releases](https://github.com/viclafouch/mui-tel-input/releases)
