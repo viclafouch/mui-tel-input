@@ -12,9 +12,10 @@ minimumReleaseAgeExclude:
   - '@viclafouch/*'
 
 allowBuilds:
-  core-js: false
   core-js-pure: false
+  core-js: false
   esbuild: true
+  lefthook: true
 
 skills:
   dirs: []
