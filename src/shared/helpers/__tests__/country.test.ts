@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { MuiTelInputCountry } from '@shared/constants/countries'
 import { DEFAULT_LANG } from '@shared/constants/lang'
-import {
-  filterCountries,
-  sortAlphabeticallyCountryCodes
-} from '@shared/helpers/country'
+import { filterCountries } from '@shared/helpers/country'
 import { getDisplayNames } from '@shared/helpers/intl'
 
 const COUNTRIES: readonly MuiTelInputCountry[] = ['BE', 'FR', 'US', 'VE']
@@ -86,18 +83,18 @@ describe('helpers/country', () => {
         })
       ).toStrictEqual(['BE', 'FR', 'VE'])
     })
-  })
 
-  describe('sortAlphabeticallyCountryCodes', () => {
     it('should sort alphabetically by translated name', () => {
       const countries: MuiTelInputCountry[] = ['FR', 'BE', 'CA']
       const displayNames = new Intl.DisplayNames('fr', {
         type: 'region'
       })
 
-      expect(
-        sortAlphabeticallyCountryCodes(countries, displayNames)
-      ).toStrictEqual(['BE', 'CA', 'FR'])
+      expect(filterCountries(countries, displayNames, {})).toStrictEqual([
+        'BE',
+        'CA',
+        'FR'
+      ])
     })
   })
 })

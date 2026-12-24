@@ -9,6 +9,9 @@ pre-commit:
     - name: every check
       run: pnpm run check
 
+    - name: audit of the staged change
+      run: pnpm exec fallow audit --staged
+
     - name: lockfile matches the manifests
       glob:
         - '**/package.json'

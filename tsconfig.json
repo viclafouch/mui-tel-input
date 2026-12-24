@@ -3,6 +3,7 @@
   "compilerOptions": {
     "types": ["@mui/system", "vite/client", "@testing-library/jest-dom/vitest"],
     "paths": {
+      "@/*": ["./src/*"],
       "@assets/*": ["./src/assets/*"],
       "@shared/*": ["./src/shared/*"],
       "@components/*": ["./src/components/*"]

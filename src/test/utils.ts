@@ -11,9 +11,12 @@ export function getButtonElement(): HTMLButtonElement {
   return screen.getByRole('button')
 }
 
-export function getFlagIn(container: HTMLElement, isoCode: MuiTelInputCountry) {
+export function queryFlagIn(
+  container: HTMLElement,
+  isoCode: MuiTelInputCountry
+) {
   // oxlint-disable-next-line testing-library/no-test-id-queries -- consumers query this published data-testid, and the flag image has an empty alt
-  return within(container).getByTestId(isoCode)
+  return within(container).queryByTestId(isoCode)
 }
 
 export function getCountryOption(isoCode: MuiTelInputCountry) {
@@ -27,11 +30,11 @@ export function queryCountryOption(isoCode: MuiTelInputCountry) {
 }
 
 export function expectButtonIsFlagOf(isoCode: MuiTelInputCountry) {
-  expect(getFlagIn(getButtonElement(), isoCode)).toBeInTheDocument()
+  expect(queryFlagIn(getButtonElement(), isoCode)).toBeInTheDocument()
 }
 
 export function expectButtonNotIsFlagOf(isoCode: MuiTelInputCountry) {
-  expect(within(getButtonElement()).queryByRole(isoCode)).toBeNull()
+  expect(queryFlagIn(getButtonElement(), isoCode)).toBeNull()
 }
 
 export function expectButtonContainsCallingCode(callingCode: string) {

@@ -37,14 +37,14 @@ export function getValidCountry(
   return country || DEFAULT_ISO_CODE
 }
 
-export function sortPreferredCountries(
+function sortPreferredCountries(
   countries: readonly MuiTelInputCountry[],
   preferredCountries: readonly MuiTelInputCountry[]
 ): readonly MuiTelInputCountry[] {
   return [...new Set([...preferredCountries, ...countries])]
 }
 
-export function getCountriesOfContinents(
+function getCountriesOfContinents(
   continents: readonly MuiTelInputContinent[]
 ): readonly MuiTelInputCountry[] {
   return continents.flatMap((continentCode) => {
@@ -74,7 +74,7 @@ export function excludeCountries(
   return countries
 }
 
-export function sortAlphabeticallyCountryCodes(
+function sortAlphabeticallyCountryCodes(
   countryCodes: readonly MuiTelInputCountry[],
   displayNames: Intl.DisplayNames
 ): readonly MuiTelInputCountry[] {

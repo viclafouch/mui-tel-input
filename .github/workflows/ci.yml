@@ -18,12 +18,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      # The full history gives fallow audit the base of the change.
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: pnpm/setup@v3
         with:
           cache: true
       - run: pnpm run lint
       - run: pnpm run format:check
+      - run: pnpm run fallow
+      # fallow audit measures a change, a pull request or a push to main,
+      # against the Fallow config of its base, so it starts once the base has one.
+      - name: Audit the change with Fallow
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+        run: |
+          if grep -qxE '\.fallowrc\.jsonc?' <<< "$(git ls-tree --name-only "$BASE")"; then
+            pnpm exec fallow audit --base "$BASE"
+          fi
 
   typecheck:
     runs-on: ubuntu-latest

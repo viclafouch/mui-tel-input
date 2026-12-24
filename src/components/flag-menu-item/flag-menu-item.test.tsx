@@ -2,9 +2,9 @@ import React from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import MenuList from '@mui/material/MenuList'
 import { getDefaultFlagElement } from '@shared/helpers/flag'
-import { getFlagIn } from '@shared/test-utils'
 import { render } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { queryFlagIn } from '@/test/utils'
 import { MemoizedFlagMenuItem } from './flag-menu-item'
 
 describe('components/FlagMenuItem', () => {
@@ -41,7 +41,7 @@ describe('components/FlagMenuItem', () => {
 
     expect(screen.getByRole('option')).toHaveTextContent('+33')
     expect(screen.getByRole('option')).toHaveTextContent('France')
-    expect(getFlagIn(screen.getByRole('option'), 'FR')).toBeInTheDocument()
+    expect(queryFlagIn(screen.getByRole('option'), 'FR')).toBeInTheDocument()
   })
 
   it('should display the translated country name', () => {
