@@ -10,9 +10,10 @@ Phone number input component for MUI (Material UI), published on NPM as `mui-tel
 
 ## Commands
 
-- `pnpm build` — Check the types, the lint, the format and the tests, then build `dist/` with tsdown, which also checks the package with publint and Are The Types Wrong
+- `pnpm build` — Check the types, the lint, the format, Fallow and the tests, then build `dist/` with tsdown, which also checks the package with publint and Are The Types Wrong
 - `pnpm typecheck` — Check the types of the library and of `docs/` with `tsrs`
 - `pnpm lint` — Oxlint
+- `pnpm fallow` — Unused code and dependencies, copies, complexity and security, with Fallow
 - `pnpm test` — Run tests with Vitest
 - `pnpm storybook` — Local Storybook dev server
 - `pnpm release major|minor|patch` — Build, bump the version, commit and tag

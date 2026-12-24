@@ -37,7 +37,7 @@ type GetInitialStateParams = {
   defaultCountry?: MuiTelInputCountry
 }
 
-export function getInitialState({
+function getInitialState({
   defaultCountry,
   initialValue,
   disableFormatting,

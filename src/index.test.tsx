@@ -1,5 +1,13 @@
 import React from 'react'
 import { describe, expect, it, vi } from 'vitest'
+import { fireEvent, render } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import {
+  MuiTelInput,
+  type MuiTelInputCountry,
+  type MuiTelInputInfo,
+  type MuiTelInputProps
+} from './index'
 import {
   closeFlagsMenu,
   expectButtonContainsCallingCode,
@@ -11,15 +19,7 @@ import {
   queryCountryOption,
   selectCountry,
   typeInInputElement
-} from '@shared/test-utils'
-import { fireEvent, render } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import {
-  MuiTelInput,
-  type MuiTelInputCountry,
-  type MuiTelInputInfo,
-  type MuiTelInputProps
-} from './index'
+} from './test/utils'
 
 type MuiTelWrapperProps = MuiTelInputProps
 

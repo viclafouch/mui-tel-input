@@ -14,7 +14,7 @@ import { getDefaultImgProps } from '@shared/helpers/flag'
 import type { GetFlagElement } from '@shared/types/mui-tel-input'
 import { Styled } from './flag-menu-item.styled'
 
-export type FlagMenuItemProps = MenuItemProps & {
+type FlagMenuItemProps = MenuItemProps & {
   isoCode: MuiTelInputCountry
   onSelectCountry: (isoCode: MuiTelInputCountry) => void
   countryName: string
