@@ -1,4 +1,4 @@
-import { expect } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import type { MuiTelInputCountry } from '@shared/constants/countries'
 import { DEFAULT_LANG } from '@shared/constants/lang'
 import {
@@ -94,6 +94,7 @@ describe('helpers/country', () => {
       const displayNames = new Intl.DisplayNames('fr', {
         type: 'region'
       })
+
       expect(
         sortAlphabeticallyCountryCodes(countries, displayNames)
       ).toStrictEqual(['BE', 'CA', 'FR'])

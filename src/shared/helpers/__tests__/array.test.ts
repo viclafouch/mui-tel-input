@@ -1,4 +1,4 @@
-import { expect } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { getFirstIntersection, matchIsArray } from '@shared/helpers/array'
 
 describe('helpers/array', () => {

@@ -1,3 +1,4 @@
+import { expect } from 'vitest'
 import type { MuiTelInputCountry } from '@shared/constants/countries'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'

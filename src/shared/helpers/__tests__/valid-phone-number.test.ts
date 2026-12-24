@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest'
 import { matchIsValidTel } from '@shared/helpers/valid-phone-number'
 
 describe('helpers/valid-phone-number', () => {
