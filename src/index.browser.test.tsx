@@ -471,8 +471,6 @@ describe('components/MuiTelInput events and integration', () => {
       expect(consoleError).toHaveBeenCalledWith(
         expect.stringContaining('[mui-tel-input] Not expected')
       )
-
-      consoleError.mockRestore()
     }
   )
 })

@@ -16,8 +16,6 @@ describe('helpers/intl', () => {
 
       expect(getDisplayNames('toto').resolvedOptions().locale).toBe('en')
       expect(consoleSpy).toHaveBeenCalledTimes(1)
-
-      consoleSpy.mockRestore()
     })
   })
 })

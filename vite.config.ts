@@ -9,15 +9,23 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   test: {
     include: ['src/**/*.browser.test.{ts,tsx}'],
+    setupFiles: ['./vitest.setup.ts'],
     maxWorkers: 2,
     testTimeout: 5000,
-    expect: { poll: { timeout: ASSERTION_TIMEOUT_MS } },
+    silent: 'passed-only',
+    restoreMocks: true,
+    sequence: { shuffle: { tests: true } },
+    expect: {
+      requireAssertions: true,
+      poll: { timeout: ASSERTION_TIMEOUT_MS }
+    },
     browser: {
       enabled: true,
       headless: true,
+      dependencySourcemaps: false,
       provider: playwright({
         launchOptions: {
-          args: [`--host-resolver-rules=MAP flagcdn.com ~NOTFOUND`]
+          args: ['--host-resolver-rules=MAP flagcdn.com ~NOTFOUND']
         }
       }),
       instances: [{ browser: 'chromium' }]
