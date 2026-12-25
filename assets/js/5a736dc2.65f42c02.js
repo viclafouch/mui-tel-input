@@ -1,1 +1,0 @@
-"use strict";(globalThis.webpackChunkmui_tel_input_docs=globalThis.webpackChunkmui_tel_input_docs||[]).push([["779"],{4757(t){t.exports=JSON.parse('{"metadata":{"permalink":"/mui-tel-input/blog","page":1,"postsPerPage":10,"totalPages":1,"totalCount":0,"blogDescription":"Blog","blogTitle":"Blog"}}')}}]);

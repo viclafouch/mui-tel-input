@@ -1,0 +1,18 @@
+# MUI tel input
+
+> A phone number input designed for the React library MUI built with libphonenumber-js
+
+All the pages in one file: [index.md](https://viclafouch.github.io/mui-tel-input/index.md), also served as llms-full.txt. A live demo runs on https://viclafouch.github.io/mui-tel-input/
+
+## Table of Contents
+
+- [Getting Started](https://viclafouch.github.io/mui-tel-input/docs/getting-started.md): Install mui-tel-input, render a first phone number input, and use it with Next.js and TanStack Start.
+- [API Reference](https://viclafouch.github.io/mui-tel-input/docs/api-reference.md): Every prop of MuiTelInput, with its type, its default and an example.
+- [Continent codes](https://viclafouch.github.io/mui-tel-input/docs/continent-codes.md): The continent codes that the continents prop accepts.
+- [Country codes](https://viclafouch.github.io/mui-tel-input/docs/country-codes.md): The country codes that onlyCountries, excludedCountries and preferredCountries accept.
+- [Customization](https://viclafouch.github.io/mui-tel-input/docs/css.md): Style MuiTelInput and replace its parts with slots, slotProps, classes and the MUI theme.
+- [TextField inheritance](https://viclafouch.github.io/mui-tel-input/docs/inheritance.md): The props of the MUI TextField that MuiTelInput accepts, and those it refuses.
+- [Phone validation](https://viclafouch.github.io/mui-tel-input/docs/phone-validation.md): Validate a phone number with matchIsValidTel, in the browser or on the server.
+- [Playground](https://viclafouch.github.io/mui-tel-input/docs/playground.md): Try MuiTelInput live in a CodeSandbox.
+- [React Hook Form](https://viclafouch.github.io/mui-tel-input/docs/react-hook-form.md): Use MuiTelInput in a form of React Hook Form, with validation.
+- [TypeScript](https://viclafouch.github.io/mui-tel-input/docs/typescript.md): Use MuiTelInput with its types, in a complete example.
