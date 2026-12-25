@@ -1,10 +1,11 @@
 ---
 description: The continent codes that the continents prop accepts.
+sidebar_position: 10
 ---
 
 # Continent codes
 
-Below the list of continents code available. These codes can be used for the [`continents`](./api-reference.md#continents) property of **MuiTelInput**.
+These codes can be used for the [`continents`](./api-reference.md#continents) property of **MuiTelInput**.
 
 | Code            | Continent
 | --------------- | -------------------------------

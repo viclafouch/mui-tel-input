@@ -1,5 +1,6 @@
 ---
 description: Try MuiTelInput live in a CodeSandbox.
+sidebar_position: 2
 ---
 
 # Playground

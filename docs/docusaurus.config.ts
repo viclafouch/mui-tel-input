@@ -9,8 +9,7 @@ const htmlThatSimpleParsersCanRead = { swcHtmlMinimizer: false }
 
 export default {
   title: 'MUI tel input',
-  tagline:
-    'A phone number input designed for the React library MUI built with libphonenumber-js',
+  tagline: 'A phone number input designed for the React library MUI',
   url: 'https://viclafouch.github.io',
   baseUrl,
   future: { v4: true, faster: htmlThatSimpleParsersCanRead },
