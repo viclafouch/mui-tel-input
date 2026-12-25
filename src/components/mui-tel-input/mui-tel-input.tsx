@@ -1,169 +1,197 @@
+'use client'
+
 import React from 'react'
 import ReactDOM from 'react-dom'
+import { CountryPicker } from '@components/country-picker/country-picker'
+import { ExtensionField } from '@components/extension-field/extension-field'
 import { FlagButton } from '@components/flag-button/flag-button'
-import { FlagsMenu } from '@components/flags-menu/flags-menu'
+import { HiddenInput } from '@components/hidden-input/hidden-input'
 import InputAdornment from '@mui/material/InputAdornment'
-import TextField from '@mui/material/TextField'
-import { textFieldClass } from '@shared/constants/classes'
-import {
-  getCallingCodeOfCountry,
-  getValidCountry
-} from '@shared/helpers/country'
-import {
-  defaultUnknownFlagElement,
-  getDefaultFlagElement
-} from '@shared/helpers/flag'
-import { refToRefs } from '@shared/helpers/ref'
-import { removeOccurrence } from '@shared/helpers/string'
-import { useAnchor } from '@shared/hooks/use-anchor'
+import { inputBaseClasses } from '@mui/material/InputBase'
+import { useThemeProps } from '@mui/material/styles'
+import { mergeSlotProps, useForkRef } from '@mui/material/utils'
+import { telInputClasses } from '@shared/constants/classes'
+import type { MuiTelInputCountry } from '@shared/constants/countries'
+import { copyWithoutSpaces } from '@shared/helpers/copy'
+import { getValidCountry } from '@shared/helpers/country'
+import { getDisplayNames } from '@shared/helpers/intl'
+import { prependEndAdornment } from '@shared/helpers/slot-props'
+import { joinClassNames } from '@shared/helpers/slots'
 import { useInputEvents } from '@shared/hooks/use-input-events'
 import { useMismatchProps } from '@shared/hooks/use-mismatch-props'
-import { usePhoneDigits } from '@shared/hooks/use-phone-digits'
+import { usePhone } from '@shared/hooks/use-phone'
 import type {
-  MuiTelInputCountry,
+  MuiTelInputOwnerState,
   MuiTelInputProps
 } from '@shared/types/mui-tel-input'
+import { Root } from './mui-tel-input.styled'
 
-export const MuiTelInput = (props: MuiTelInputProps) => {
+export const MuiTelInput = (inProps: MuiTelInputProps) => {
+  const props = useThemeProps({ props: inProps, name: 'MuiTelInput' })
   const {
-    forceCallingCode = false,
-    onlyCountries,
-    excludedCountries,
-    defaultCountry,
-    onDoubleClick,
+    value,
+    defaultValue = '',
+    name,
+    onChange,
+    onBlur,
     onFocus,
     onCopy,
-    onBlur,
-    value = '',
-    ref: propRef,
+    onDoubleClick,
+    forceCallingCode = false,
+    defaultCountry,
+    onlyCountries,
+    excludedCountries,
+    continents,
+    preferredCountries: _preferredCountries,
+    langOfCountryName,
+    disableFormatting = false,
+    formatValue,
+    disableDropdown = false,
+    focusOnSelectCountry = false,
+    disabled = false,
+    disableSearch = false,
+    noOptionsText: _noOptionsText,
+    withExtension = false,
+    classes,
+    className,
+    slots,
     slotProps,
     inputRef: inputRefFromProps,
-    disabled,
-    onChange,
-    disableDropdown,
-    disableFormatting = false,
-    focusOnSelectCountry,
-    langOfCountryName,
-    continents,
-    preferredCountries,
-    MenuProps,
-    className,
-    getFlagElement = getDefaultFlagElement,
-    unknownFlagElement = defaultUnknownFlagElement,
-    FlagIconButtonProps,
     ...restTextFieldProps
   } = props
-  const validDefaultCountry = forceCallingCode
-    ? getValidCountry(defaultCountry)
-    : defaultCountry
+  const inputRef = React.useRef<HTMLInputElement>(null)
+  const handleInputRef = useForkRef(inputRef, inputRefFromProps)
+  const pickerId = React.useId()
+  const [anchorEl, setAnchorEl] = React.useState<Element | null>(null)
+  const displayNames = getDisplayNames(langOfCountryName)
 
   useMismatchProps(props)
 
-  const {
-    onInputChange,
-    onCountryChange,
-    isoCode,
-    inputValue,
-    buildInputInfo
-  } = usePhoneDigits({
-    forceCallingCode,
-    defaultCountry: validDefaultCountry,
-    value: value ?? '',
+  const phone = usePhone({
+    value,
+    defaultValue,
     onChange,
-    excludedCountries,
-    onlyCountries,
-    disableFormatting,
-    continents
+    inputRef,
+    options: {
+      defaultCountry: forceCallingCode
+        ? getValidCountry(defaultCountry)
+        : defaultCountry,
+      onlyCountries,
+      excludedCountries,
+      continents,
+      forceCallingCode,
+      disableFormatting,
+      formatValue,
+      withExtension
+    }
   })
-
-  const { openMenu, anchorEl, anchorRef, closeMenu } = useAnchor({
+  const { handleDoubleClick, handleFocus, handleBlur } = useInputEvents({
+    inputRef,
+    onDoubleClick,
+    onFocus,
+    onBlur: (event) => {
+      onBlur?.(event, phone.getInfo('blur'))
+    }
+  })
+  const ownerState: MuiTelInputOwnerState = {
+    ...props,
+    countryCode: phone.countryCode,
+    forceCallingCode,
     disabled,
-    disableDropdown
-  })
+    disableDropdown,
+    disableFormatting,
+    disableSearch,
+    focusOnSelectCountry,
+    withExtension,
+    isOpen: anchorEl !== null
+  }
+  const isValueSplit = forceCallingCode || withExtension
 
-  const { inputRef, handleDoubleClick, handleCopy, handleFocus } =
-    useInputEvents({
-      onDoubleClick,
-      onCopy,
-      onFocus
-    })
+  const closePicker = () => {
+    setAnchorEl(null)
+  }
 
-  const handleChangeCountry = (newCountry: MuiTelInputCountry) => {
+  const handleSelectCountry = (countryCode: MuiTelInputCountry) => {
     ReactDOM.flushSync(() => {
-      closeMenu()
-      onCountryChange(newCountry)
+      closePicker()
+      phone.selectCountry(countryCode)
     })
 
-    if (focusOnSelectCountry && inputRef.current) {
-      inputRef.current.focus()
+    if (focusOnSelectCountry) {
+      inputRef.current?.focus()
     }
   }
 
-  const handleBlur = (event: React.FocusEvent<HTMLInputElement>) => {
-    onBlur?.(event, buildInputInfo('blur'))
-  }
-
-  const isoCodeWithPlus = isoCode ? `+${getCallingCodeOfCountry(isoCode)}` : ''
-  const validInputValue = forceCallingCode
-    ? removeOccurrence(inputValue, isoCodeWithPlus).trimStart()
-    : inputValue
-
   return (
     <>
-      <TextField
+      <Root
+        autoComplete="tel"
+        {...restTextFieldProps}
         type="tel"
         disabled={disabled}
-        value={validInputValue}
-        ref={refToRefs([propRef])}
+        name={isValueSplit ? undefined : name}
+        ownerState={ownerState}
+        value={phone.displayedValue}
+        inputRef={handleInputRef}
+        className={joinClassNames(
+          telInputClasses.root,
+          classes?.root,
+          className
+        )}
+        onChange={phone.handleInputChange}
         onDoubleClick={handleDoubleClick}
-        // oxlint-disable-next-line react/refs -- refToRefs returns a callback ref and reads no ref during render
-        inputRef={refToRefs([inputRef, inputRefFromProps])}
-        className={`${textFieldClass} ${className || ''}`}
-        onChange={onInputChange}
-        onBlur={handleBlur}
         onFocus={handleFocus}
+        onBlur={handleBlur}
+        slots={slots}
         slotProps={{
-          htmlInput: {
-            onCopy: handleCopy,
-            // oxlint-disable-next-line typescript/no-misused-spread -- MUI types a slot prop as an object or a function, and only the object form is supported
-            ...slotProps?.htmlInput
-          },
-          input: {
-            startAdornment: (
-              <InputAdornment position="start" sx={{ flexShrink: 0 }}>
-                <FlagButton
-                  isFlagsMenuOpened={Boolean(anchorEl)}
-                  isoCode={isoCode}
-                  forceCallingCode={forceCallingCode}
-                  onClick={openMenu}
-                  disabled={disabled}
-                  getFlagElement={getFlagElement}
-                  unknownFlagElement={unknownFlagElement}
-                  disableDropdown={Boolean(disableDropdown)}
-                  {...FlagIconButtonProps}
-                />
-              </InputAdornment>
-            ),
-            ref: anchorRef,
-            // oxlint-disable-next-line typescript/no-misused-spread -- MUI types a slot prop as an object or a function, and only the object form is supported
-            ...slotProps?.input
-          }
+          ...slotProps,
+          htmlInput: mergeSlotProps(slotProps?.htmlInput, {
+            onCopy: (event: React.ClipboardEvent<HTMLInputElement>) => {
+              onCopy?.(event)
+              copyWithoutSpaces(event)
+            }
+          }),
+          input: mergeSlotProps(
+            withExtension
+              ? prependEndAdornment(
+                  slotProps?.input,
+                  <ExtensionField
+                    ownerState={ownerState}
+                    value={phone.extension}
+                    onChange={phone.handleExtensionChange}
+                  />
+                )
+              : slotProps?.input,
+            {
+              startAdornment: (
+                <InputAdornment position="start" sx={{ flexShrink: 0 }}>
+                  <FlagButton
+                    ownerState={ownerState}
+                    displayNames={displayNames}
+                    pickerId={pickerId}
+                    onOpen={(button) => {
+                      setAnchorEl(button.closest(`.${inputBaseClasses.root}`))
+                    }}
+                  />
+                </InputAdornment>
+              )
+            }
+          )
         }}
-        {...restTextFieldProps}
+      />
+      <HiddenInput
+        name={isValueSplit ? name : undefined}
+        value={phone.displayedValue === '' ? '' : phone.value}
+        disabled={disabled}
       />
       {!disableDropdown ? (
-        <FlagsMenu
-          onlyCountries={onlyCountries}
-          excludedCountries={excludedCountries}
-          continents={continents}
+        <CountryPicker
+          id={pickerId}
+          ownerState={ownerState}
+          displayNames={displayNames}
           anchorEl={anchorEl}
-          isoCode={isoCode}
-          preferredCountries={preferredCountries}
-          onClose={closeMenu}
-          langOfCountryName={langOfCountryName}
-          onSelectCountry={handleChangeCountry}
-          getFlagElement={getFlagElement}
-          {...MenuProps}
+          onClose={closePicker}
+          onSelectCountry={handleSelectCountry}
         />
       ) : null}
     </>

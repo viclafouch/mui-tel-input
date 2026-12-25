@@ -1,51 +1,7 @@
 # mui-tel-input
 
-Phone number input component for MUI (Material UI), published on NPM as `mui-tel-input`.
+A phone number input for MUI. It should feel like one of MUI's own components: same API, same theme, same accessibility.
 
-## Project structure
+npm serves it more than 200,000 times a week, to apps that nobody here can see or fix. What is published is a contract: a breaking change waits for a major. Its weight lands in every one of those apps.
 
-- `src/` — Library source code (components, hooks, helpers)
-- `docs/` — Documentation site (Docusaurus), deployed on GitHub Pages
-- `.storybook/` — Storybook config for local development
-
-## Commands
-
-- `pnpm build` — Check the types, the lint, the format, Fallow and the tests, then build `dist/` with tsdown, which also checks the package with publint and Are The Types Wrong
-- `pnpm typecheck` — Check the types of the library and of `docs/` with `tsrs`
-- `pnpm lint` — Oxlint
-- `pnpm fallow` — Unused code and dependencies, copies, complexity and security, with Fallow
-- `pnpm test` — Run tests with Vitest
-- `pnpm storybook` — Local Storybook dev server
-- `pnpm release major|minor|patch` — Build, bump the version, commit and tag
-
-## Tooling
-
-- `tsdown.config.ts` builds the library. `vite.config.ts` serves only Vitest and Storybook.
-- `tsdown` writes the `exports` field of `package.json`: change the config, not the field.
-- `typescript` stays in `devDependencies` for the Storybook props table alone, until it reads the types through `tsrs` ([storybookjs/storybook#38388](https://github.com/storybookjs/storybook/pull/38388)).
-
-## Deploy documentation
-
-```
-cd docs && GIT_USER=viclafouch pnpm exec docusaurus deploy
-```
-
-> **Important:** Never use `pnpm deploy`: it is a pnpm workspace command, not Docusaurus.
-
-This builds the Docusaurus site and pushes to the `gh-pages` branch. The site is hosted at https://viclafouch.github.io/mui-tel-input/.
-
-## Release workflow
-
-1. Fix bugs / add features on `main`
-2. Run `pnpm release <type>` (builds + bumps version + creates git tag)
-3. `pnpm publish`
-4. Create a GitHub Release with changelog
-5. Deploy the documentation (see above)
-6. Close related issues on GitHub
-
-## Maintenance
-
-- Monitor open issues and pull requests on GitHub
-- The library is used by 100k+ weekly downloads — changes must be well tested
-- Peer dependencies: MUI, Emotion, React — keep ranges broad for consumer compatibility
-- Runtime dependency: `libphonenumber-js` — an external import, installed with the library and never copied into `dist/`
+It follows the current major of MUI and of React, and supports the browsers that MUI supports. It works everywhere React runs, on the server too.

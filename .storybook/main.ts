@@ -1,7 +1,7 @@
-import type { StorybookConfig } from '@storybook/react-vite'
+import { defineMain } from '@storybook/react-vite/node'
 
-export default {
+export default defineMain({
   stories: ['../src/**/*.stories.tsx'],
   addons: ['@storybook/addon-docs'],
   framework: '@storybook/react-vite'
-} satisfies StorybookConfig
+})

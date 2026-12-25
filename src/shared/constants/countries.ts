@@ -1,11 +1,7 @@
-import type { MetadataJson } from 'libphonenumber-js'
-import metadatas from 'libphonenumber-js/metadata.min.json'
-import { getKeys } from '@shared/helpers/object'
+import { type CountryCode, getCountries } from 'libphonenumber-js'
 
-export const COUNTRIES: MetadataJson['countries'] = metadatas.countries
+export type MuiTelInputCountry = CountryCode
 
-export const ISO_CODES = getKeys(COUNTRIES)
-
-export type MuiTelInputCountry = (typeof ISO_CODES)[number]
+export const ISO_CODES: readonly MuiTelInputCountry[] = getCountries()
 
 export const DEFAULT_ISO_CODE: MuiTelInputCountry = 'US'

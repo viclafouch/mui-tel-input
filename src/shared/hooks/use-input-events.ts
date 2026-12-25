@@ -1,52 +1,46 @@
 import React from 'react'
-import type { TextFieldProps } from '@mui/material'
-import { putCursorAtEndOfInput } from '@shared/helpers/dom'
+import type { MuiTelInputProps } from '@shared/types/mui-tel-input'
 
 type UseInputEventsParams = Pick<
-  TextFieldProps,
-  'onDoubleClick' | 'onCopy' | 'onFocus'
->
+  MuiTelInputProps,
+  'onDoubleClick' | 'onFocus'
+> & {
+  onBlur: (event: React.FocusEvent<HTMLInputElement>) => void
+  inputRef: React.RefObject<HTMLInputElement | null>
+}
 
 export function useInputEvents({
   onDoubleClick,
-  onCopy,
-  onFocus
+  onFocus,
+  onBlur,
+  inputRef
 }: UseInputEventsParams) {
-  const inputRef = React.useRef<HTMLInputElement | null>(null)
+  const isWindowBlurredRef = React.useRef(false)
 
   const handleDoubleClick = (event: React.MouseEvent<HTMLDivElement>) => {
-    inputRef.current?.setSelectionRange(0, inputRef.current.value.length)
+    if (event.target === inputRef.current) {
+      inputRef.current?.select()
+    }
+
     onDoubleClick?.(event)
   }
 
-  const handleCopy = (event: React.ClipboardEvent<HTMLInputElement>) => {
-    if (onCopy) {
-      onCopy(event)
-
-      return
-    }
-
-    const currentSelection = window.getSelection()
-
-    if (currentSelection) {
-      const valueWithoutSpaces = currentSelection.toString().replaceAll(' ', '')
-      event.clipboardData.setData('text/plain', valueWithoutSpaces)
-      event.preventDefault()
-    }
-  }
-
   const handleFocus = (event: React.FocusEvent<HTMLInputElement>) => {
-    if (inputRef.current) {
-      putCursorAtEndOfInput(inputRef.current)
+    const { length } = event.target.value
+
+    if (!isWindowBlurredRef.current) {
+      event.target.setSelectionRange(length, length)
     }
 
+    isWindowBlurredRef.current = false
     onFocus?.(event)
   }
 
-  return {
-    inputRef,
-    handleDoubleClick,
-    handleCopy,
-    handleFocus
+  const handleBlur = (event: React.FocusEvent<HTMLInputElement>) => {
+    isWindowBlurredRef.current =
+      event.target.ownerDocument.activeElement === event.target
+    onBlur(event)
   }
+
+  return { handleDoubleClick, handleFocus, handleBlur }
 }

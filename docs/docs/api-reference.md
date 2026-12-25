@@ -4,12 +4,14 @@ sidebar_position: 3
 
 # API Reference
 
-This article discusses the API and props of **MuiTelInput**. Props are defined within `MuiTelInputProps`.
+The props are defined within `MuiTelInputProps`.
 
 ## `value`
 
-- Type: `string` | `undefined`
-- Default: `''`
+- Type: `string`
+- Default: `undefined`: the component keeps its own value
+
+Start a controlled value at `''`, not at `undefined`.
 
 ### Example
 
@@ -17,6 +19,19 @@ This article discusses the API and props of **MuiTelInput**. Props are defined w
 <MuiTelInput />
 <MuiTelInput value="+12133734253" />
 ```
+
+## `defaultValue`
+
+- Type: `string`
+- Default: `''`
+
+The first value of a component that keeps its own value, without [`value`](#value).
+
+```tsx
+<MuiTelInput name="phone" defaultValue="+33 6" />
+```
+
+The form receives the whole number, with its calling code and its extension.
 
 ## `onChange`
 
@@ -27,21 +42,21 @@ Gets called once the user updates the tel value.
 
 The callback gives you **2 parameters**:
   1. The new tel [value](#value) stringified
-  2. An object of different useful informations about the tel (`country`, `extension`, etc..)
+  2. The details of the number, a `MuiTelInputInfo`, `null` when they are unknown
 
 ### Example
 
 ```tsx
-
 const handleChange = (value, info) => {
   /**
-  value: "+33123456789"
+  value: "+1 213 373 4253"
   info: {
-    countryCallingCode: "33",
-    countryCode: "FR",
-    nationalNumber: "123456789",
+    countryCallingCode: "1",
+    countryCode: "US",
+    nationalNumber: "2133734253",
     numberType: "FIXED_LINE_OR_MOBILE",
-    numberValue: "+33123456789",
+    numberValue: "+12133734253",
+    extension: null,
     reason: "input"
   }
   **/
@@ -63,11 +78,12 @@ Callback fired when the input loses focus. Provides the same `info` object as `o
 const handleBlur = (event, info) => {
   /**
   info: {
-    countryCallingCode: "33",
-    countryCode: "FR",
-    nationalNumber: "123456789",
+    countryCallingCode: "1",
+    countryCode: "US",
+    nationalNumber: "2133734253",
     numberType: "FIXED_LINE_OR_MOBILE",
-    numberValue: "+33123456789",
+    numberValue: "+12133734253",
+    extension: null,
     reason: "blur"
   }
   **/
@@ -78,7 +94,7 @@ const handleBlur = (event, info) => {
 
 ## `defaultCountry`
 
-- Type: `string`
+- Type: `MuiTelInputCountry`
 - Default: `undefined`
 
 Sets the selected country on component mount
@@ -86,7 +102,6 @@ Sets the selected country on component mount
 ### Example
 
 ```tsx
-
 <MuiTelInput defaultCountry="DE" />
 ```
 
@@ -95,7 +110,7 @@ Sets the selected country on component mount
 - Type: `boolean`
 - Default: `false`
 
-Displays the calling code (e.g: +33) as read-only next to the flag and with a divider instead of as part of the input field. Needs `defaultCountry` prop to be defined or will default to `US`.
+Displays the calling code, such as `+33`, beside the flag, where the user cannot edit it. It needs [`defaultCountry`](#defaultcountry).
 
 ### Example
 
@@ -173,7 +188,7 @@ Autofocus the input when the user selects a country in the list.
 - Type: `boolean`
 - Default: `false`
 
-No country list / The current flag is a `span` instead of a `button`.
+Removes the list of countries. The flag is an image, not a button.
 
 ### Example
 
@@ -186,7 +201,7 @@ No country list / The current flag is a `span` instead of a `button`.
 - Type: `boolean`
 - Default: `false`
 
-Remove format (spaces..) from the input value.
+Removes the spaces from the value.
 
 ### Example
 
@@ -207,108 +222,69 @@ An `Intl` locale to translate country names (see [Intl locales](https://develope
 <MuiTelInput langOfCountryName="fr" />
 ```
 
-## `MenuProps`
+## `formatValue`
 
-- Type: [MenuProps](https://mui.com/material-ui/api/menu/)
+- Type: `(value: string, countryCode: MuiTelInputCountry) => string`
 - Default: `undefined`
 
-Props for the MUI [Menu](https://mui.com/material-ui/api/menu/) component.
+Changes the format of the number. It receives the number as `libphonenumber-js` writes it, and its country. Keep the digits, their order and the calling code: change only what separates them.
+
+It is not called when [`disableFormatting`](#disableformatting) is `true`.
 
 ### Example
 
 ```tsx
-<MuiTelInput MenuProps={{ disableAutoFocusItem: true }} />
-```
-
-## `getFlagElement`
-
-- Type: `GetFlagElement`
-- Default: `(isoCode, { imgProps, countryName, isSelected }) => <img {...imgProps} />`
-
-By default, the flag icons are loaded from https://flagcdn.com.
-But, with this prop, you can customize the `img` element, or use another CDN, or use SVG, etc..
-
-`getFlagElement` empower you to use your own flag library, CDN, SVGs, etc. For those who desire offline functionality, it's possible as you can pass your own SVG components (no internet connection required).
-
-You could also customize the CSS of the `img` element.
-
-### Example
-
-```tsx
-import React from 'react'
-import FlagFR from 'my-svg/fr/flag'
-import FlagBE from 'my-svg/be/flag'
-import { MuiTelInput, MuiTelInputCountry } from 'mui-tel-input'
-
-const flags: Partial<Record<MuiTelInputCountry, React.ElementType>> = {
-  FR: FlagFR,
-  BE: FlagBE
+// +1 213 373 4253 becomes +1 213-373-4253
+const formatValue = (value, countryCode) => {
+  return countryCode === 'US'
+    ? value.replace(/(\d{3}) (\d{1,3}) ?(\d*)$/, (_, ...groups) => groups.slice(0, 3).filter(Boolean).join('-'))
+    : value
 }
 
-export const MyComponent = () => {
-  const [phone, setPhone] = React.useState('')
-
-  const handleChange = (newPhone: string) => {
-    setPhone(newPhone)
-  }
-
-  return (
-    <MuiTelInput
-      onlyCountries={['FR', 'BE']}
-      value={phone}
-      {/* You could also use another CDN, use 'styled-component', or whatever you want...
-      isSelected is for the `button` that contains the selected country flag, maybe you want to add border for example... */}
-      getFlagElement={(isoCode, { imgProps, countryName, isSelected }) => {
-        const Component = flags[isoCode]
-        return <Component aria-label={countryName} />
-      }}
-      onChange={handleChange}
-    />
-  )
-}
+<MuiTelInput formatValue={formatValue} />
 ```
 
-## `FlagIconButtonProps`
+## `withExtension`
 
-- Type: `Partial<IconButtonProps>`
-- Default: `undefined`
+- Type: `boolean`
+- Default: `false`
 
-This prop let you to customize the `IconButton` component of the flag.
+Adds a second field for the extension of the number. The value given to [`onChange`](#onchange) becomes `+1 213 373 4253 ext. 42`, which `matchIsValidTel` accepts, and `info.extension` holds `42`.
+
+Store the whole value, not `info.numberValue`, which has no extension. The [`value`](#value) prop accepts the usual forms: `ext. 42`, `extension 42`, `x42`, `#42` and `;ext=42`.
 
 ### Example
 
 ```tsx
-<MuiTelInput FlagIconButtonProps={{ 'aria-label': 'Ouvrir la liste des pays' }} />
+<MuiTelInput withExtension defaultCountry="US" />
 ```
 
-## `unknownFlagElement`
+## `disableSearch`
+
+- Type: `boolean`
+- Default: `false`
+
+Hides the search field of the list of countries. The arrow keys move in the list.
+
+### Example
+
+```tsx
+<MuiTelInput disableSearch onlyCountries={['FR', 'BE']} />
+```
+
+## `noOptionsText`
 
 - Type: `React.ReactNode`
-- Default: `<img src="base64.." loading="lazy" width={26} alt="" />`
+- Default: `'No country found'`
 
-This prop let you to customize the `unknown flag`, changed the `width` or `height`, use CDN or SVG component, etc..
+What to display when no country matches the search.
 
 ### Example
 
 ```tsx
-import React from 'react'
-import { MuiTelInput } from 'mui-tel-input'
-import unknownFlag from 'path/to/what/u/want'
-
-const MyComponent = () => {
-  const [phone, setPhone] = React.useState('')
-
-  const handleChange = (newPhone: string) => {
-    setPhone(newPhone)
-  }
-
-  return (
-    <MuiTelInput
-       value={phone}
-       onChange={handleChange}
-       {/* Could be SVG, another CDN, etc... */}
-       unknownFlagElement={<img src={unknownFlag} width={26} alt="unknown" />}
-    />
-  )
-}
+<MuiTelInput noOptionsText="Aucun pays trouvé" />
 ```
+
+## `slots`, `slotProps`, `classes`
+
+See [Customization](/docs/css/).

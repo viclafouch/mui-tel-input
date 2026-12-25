@@ -1,73 +1,75 @@
-import { expect } from 'vitest'
+import { page, userEvent } from 'vitest/browser'
+import { telInputClasses } from '@shared/constants/classes'
 import type { MuiTelInputCountry } from '@shared/constants/countries'
-import { screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { getDisplayNames } from '@shared/helpers/intl'
 
-export function getInputElement(): HTMLInputElement {
-  return screen.getByRole('textbox')
+export function getInput() {
+  return page.getByRole('textbox', { name: 'Phone', includeHidden: true })
 }
 
-export function getButtonElement(): HTMLButtonElement {
-  return screen.getByRole('button')
-}
+export function getInputElement() {
+  const element = getInput().element()
 
-export function queryFlagIn(
-  container: HTMLElement,
-  isoCode: MuiTelInputCountry
-) {
-  // oxlint-disable-next-line testing-library/no-test-id-queries -- consumers query this published data-testid, and the flag image has an empty alt
-  return within(container).queryByTestId(isoCode)
-}
-
-export function getCountryOption(isoCode: MuiTelInputCountry) {
-  // oxlint-disable-next-line testing-library/no-test-id-queries -- consumers query this published data-testid
-  return screen.getByTestId(`option-${isoCode}`)
-}
-
-export function queryCountryOption(isoCode: MuiTelInputCountry) {
-  // oxlint-disable-next-line testing-library/no-test-id-queries -- consumers query this published data-testid
-  return screen.queryByTestId(`option-${isoCode}`)
-}
-
-export function expectButtonIsFlagOf(isoCode: MuiTelInputCountry) {
-  expect(queryFlagIn(getButtonElement(), isoCode)).toBeInTheDocument()
-}
-
-export function expectButtonNotIsFlagOf(isoCode: MuiTelInputCountry) {
-  expect(queryFlagIn(getButtonElement(), isoCode)).toBeNull()
-}
-
-export function expectButtonContainsCallingCode(callingCode: string) {
-  expect(screen.getByText(`+${callingCode}`)).toBeInTheDocument()
-}
-
-export async function typeInInputElement(
-  value: string
-): Promise<{ result: string }> {
-  const user = userEvent.setup({ delay: 1 })
-  const inputElement = getInputElement()
-  await user.type(inputElement, value)
-
-  return { result: inputElement.value }
-}
-
-export async function selectCountry(
-  isoCode: MuiTelInputCountry
-): Promise<void> {
-  const user = userEvent.setup()
-  await user.click(getButtonElement())
-  await user.click(getCountryOption(isoCode))
-}
-
-export async function closeFlagsMenu(): Promise<void> {
-  const user = userEvent.setup()
-  // oxlint-disable-next-line testing-library/no-node-access -- the MUI backdrop has no role and no text
-  const backdrop = document.querySelector('.MuiBackdrop-root')
-
-  if (backdrop) {
-    await user.click(backdrop)
-    await waitFor(() => {
-      expect(backdrop).not.toBeInTheDocument()
-    })
+  if (!(element instanceof HTMLInputElement)) {
+    throw new TypeError('The phone input is not an input')
   }
+
+  return element
+}
+
+export function getFlagButton() {
+  return page.getByRole('button', { name: /^Select a country/u })
+}
+
+export function getSearchField() {
+  return page.getByRole('combobox')
+}
+
+export function getOption(isoCode: MuiTelInputCountry) {
+  const name = getDisplayNames().of(isoCode)
+
+  return page.getByRole('option', { name: new RegExp(`^${name} [+]`, 'u') })
+}
+
+export function getOptionNames() {
+  return page
+    .getByRole('option')
+    .elements()
+    .map((option) => {
+      return option.querySelector(`.${telInputClasses.optionName}`)?.textContent
+    })
+}
+
+export async function typeText(text: string) {
+  await getInput().click()
+  await userEvent.keyboard(`{End}${text}`)
+}
+
+export async function pasteText(text: string) {
+  const outside = page.getByLabelText('Outside')
+  const { selectionStart } = getInputElement()
+  await outside.fill(text)
+  await outside.click()
+  await userEvent.keyboard('{ControlOrMeta>}a{/ControlOrMeta}')
+  await userEvent.copy()
+  await getInput().click()
+  getInputElement().setSelectionRange(selectionStart, selectionStart)
+  await userEvent.paste()
+}
+
+export async function selectCountry(isoCode: MuiTelInputCountry) {
+  await getFlagButton().click()
+  await getOption(isoCode).click()
+}
+
+export function moveCaret(position: number) {
+  getInputElement().focus()
+  getInputElement().setSelectionRange(position, position)
+}
+
+export function getCaretContext() {
+  const { value, selectionStart } = getInputElement()
+  const position = selectionStart ?? 0
+
+  return `${value.slice(0, position)}|${value.slice(position)}`
 }

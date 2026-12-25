@@ -1,24 +1,25 @@
+import { getCountryCallingCode } from 'libphonenumber-js'
 import {
   CONTINENTS,
   type MuiTelInputContinent
 } from '@shared/constants/continents'
 import {
-  COUNTRIES,
   DEFAULT_ISO_CODE,
   type MuiTelInputCountry
 } from '@shared/constants/countries'
-import { matchIsArray } from '@shared/helpers/array'
 
-type FilterCountriesOptions = {
+export type CountryFilters = {
   onlyCountries?: readonly MuiTelInputCountry[]
   excludedCountries?: readonly MuiTelInputCountry[]
-  preferredCountries?: readonly MuiTelInputCountry[]
   continents?: readonly MuiTelInputContinent[]
 }
 
-export function getCallingCodeOfCountry(isoCode: MuiTelInputCountry): string {
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- libphonenumber-js types its metadata as any
-  return COUNTRIES[isoCode]?.[0] as string
+export type FilterCountriesOptions = CountryFilters & {
+  preferredCountries?: readonly MuiTelInputCountry[]
+}
+
+export function getCallingCodeWithPlus(isoCode: MuiTelInputCountry): string {
+  return `+${getCountryCallingCode(isoCode)}`
 }
 
 export function matchIsSharedCallingCode(
@@ -27,7 +28,7 @@ export function matchIsSharedCallingCode(
 ): boolean {
   return (
     countryA !== countryB &&
-    getCallingCodeOfCountry(countryA) === getCallingCodeOfCountry(countryB)
+    getCountryCallingCode(countryA) === getCountryCallingCode(countryB)
   )
 }
 
@@ -37,53 +38,42 @@ export function getValidCountry(
   return country || DEFAULT_ISO_CODE
 }
 
-function sortPreferredCountries(
-  countries: readonly MuiTelInputCountry[],
-  preferredCountries: readonly MuiTelInputCountry[]
-): readonly MuiTelInputCountry[] {
-  return [...new Set([...preferredCountries, ...countries])]
-}
-
-function getCountriesOfContinents(
-  continents: readonly MuiTelInputContinent[]
-): readonly MuiTelInputCountry[] {
-  return continents.flatMap((continentCode) => {
-    return CONTINENTS[continentCode]
+function matchContinentsIncludeCountry(
+  continents: readonly MuiTelInputContinent[],
+  isoCode: MuiTelInputCountry
+): boolean {
+  return continents.some((continentCode) => {
+    return CONTINENTS[continentCode].includes(isoCode)
   })
 }
 
-export function getOnlyCountries(
-  countries: readonly MuiTelInputCountry[],
-  onlyCountries: readonly MuiTelInputCountry[]
-): readonly MuiTelInputCountry[] {
-  return countries.filter((isoCode) => {
-    return onlyCountries.includes(isoCode)
-  })
+export function matchIsCountryAccepted(
+  isoCode: MuiTelInputCountry,
+  { onlyCountries, excludedCountries, continents }: CountryFilters
+): boolean {
+  return (
+    !excludedCountries?.includes(isoCode) &&
+    (!onlyCountries?.length || onlyCountries.includes(isoCode)) &&
+    (!continents?.length || matchContinentsIncludeCountry(continents, isoCode))
+  )
 }
 
-export function excludeCountries(
+function sortByName(
   countries: readonly MuiTelInputCountry[],
-  excludedCountries?: readonly MuiTelInputCountry[]
-): readonly MuiTelInputCountry[] {
-  if (matchIsArray(excludedCountries, true)) {
-    return countries.filter((isoCode) => {
-      return !excludedCountries.includes(isoCode)
-    })
-  }
+  displayNames: Intl.DisplayNames
+): MuiTelInputCountry[] {
+  const { compare } = new Intl.Collator(displayNames.resolvedOptions().locale)
 
   return countries
-}
-
-function sortAlphabeticallyCountryCodes(
-  countryCodes: readonly MuiTelInputCountry[],
-  displayNames: Intl.DisplayNames
-): readonly MuiTelInputCountry[] {
-  return countryCodes.toSorted((countryCodeA, countryCodeB) => {
-    const countryA = displayNames.of(countryCodeA) ?? countryCodeA
-    const countryB = displayNames.of(countryCodeB) ?? countryCodeB
-
-    return countryA.localeCompare(countryB)
-  })
+    .map((isoCode) => {
+      return { isoCode, name: displayNames.of(isoCode) ?? isoCode }
+    })
+    .toSorted((countryA, countryB) => {
+      return compare(countryA.name, countryB.name)
+    })
+    .map(({ isoCode }) => {
+      return isoCode
+    })
 }
 
 export function filterCountries(
@@ -93,43 +83,20 @@ export function filterCountries(
     onlyCountries,
     excludedCountries,
     continents,
-    preferredCountries
+    preferredCountries = []
   }: FilterCountriesOptions
-): readonly MuiTelInputCountry[] {
-  if (matchIsArray(onlyCountries, true)) {
-    const filteredCountries = sortAlphabeticallyCountryCodes(
-      getOnlyCountries(countries, onlyCountries),
-      displayNames
-    )
-
-    return matchIsArray(preferredCountries, true)
-      ? sortPreferredCountries(filteredCountries, preferredCountries)
-      : filteredCountries
+): MuiTelInputCountry[] {
+  const filters = onlyCountries?.length
+    ? { onlyCountries }
+    : { excludedCountries, continents }
+  const matchIsAccepted = (isoCode: MuiTelInputCountry) => {
+    return matchIsCountryAccepted(isoCode, filters)
   }
 
-  const theCountries = matchIsArray(continents, true)
-    ? getCountriesOfContinents(continents)
-    : countries
-
-  const sortedCountries = sortAlphabeticallyCountryCodes(
-    theCountries,
-    displayNames
-  )
-
-  const sortedPreferredCountries = matchIsArray(preferredCountries, true)
-    ? sortPreferredCountries(sortedCountries, preferredCountries)
-    : sortedCountries
-
-  return matchIsArray(excludedCountries, true)
-    ? excludeCountries(sortedPreferredCountries, excludedCountries)
-    : sortedPreferredCountries
-}
-
-export function matchContinentsIncludeCountry(
-  continents: MuiTelInputContinent[],
-  isoCode: MuiTelInputCountry
-) {
-  return continents.some((continentCode) => {
-    return CONTINENTS[continentCode].includes(isoCode)
-  })
+  return [
+    ...new Set([
+      ...preferredCountries.filter(matchIsAccepted),
+      ...sortByName(countries.filter(matchIsAccepted), displayNames)
+    ])
+  ]
 }

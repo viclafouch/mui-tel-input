@@ -1,6 +1,5 @@
 import React from 'react'
 import { CONTINENTS } from '@shared/constants/continents'
-import { getFirstIntersection } from '@shared/helpers/array'
 import { log } from '@shared/helpers/log'
 import type { MuiTelInputProps } from '@shared/types/mui-tel-input'
 
@@ -13,10 +12,9 @@ export function useMismatchProps({
 }: MuiTelInputProps) {
   React.useEffect(() => {
     if (onlyCountries && excludedCountries) {
-      const intersection = getFirstIntersection(
-        onlyCountries,
-        excludedCountries
-      )
+      const intersection = onlyCountries.find((isoCode) => {
+        return excludedCountries.includes(isoCode)
+      })
 
       if (intersection) {
         log(

@@ -1,88 +1,110 @@
 import React from 'react'
-import { Flag } from '@components/flag/flag'
-import IconButton, { type IconButtonProps } from '@mui/material/IconButton'
-import { flagButtonClass } from '@shared/constants/classes'
-import type { MuiTelInputCountry } from '@shared/constants/countries'
-import { DEFAULT_LANG } from '@shared/constants/lang'
-import { getCallingCodeOfCountry } from '@shared/helpers/country'
-import { getDefaultImgProps } from '@shared/helpers/flag'
-import { getDisplayNames } from '@shared/helpers/intl'
-import type { GetFlagElement } from '@shared/types/mui-tel-input'
-import { Styled } from './flag-button.styled'
+import { CountryFlag } from '@components/country-flag/country-flag'
+import { telInputClasses } from '@shared/constants/classes'
+import { getCallingCodeWithPlus } from '@shared/helpers/country'
+import { joinClassNames, resolveSlotProps } from '@shared/helpers/slots'
+import type { MuiTelInputOwnerState } from '@shared/types/mui-tel-input'
+import { CallingCode, DropdownIcon, FlagIconButton } from './flag-button.styled'
 
-export type FlagButtonProps = IconButtonProps & {
-  isoCode: MuiTelInputCountry | null
-  forceCallingCode?: boolean
-  isFlagsMenuOpened: boolean
-  langOfCountryName?: string
-  disableDropdown?: boolean
-  getFlagElement: GetFlagElement
-  unknownFlagElement: React.ReactNode
+type FlagButtonProps = {
+  ownerState: MuiTelInputOwnerState
+  displayNames: Intl.DisplayNames
+  pickerId: string
+  onOpen: (button: HTMLButtonElement) => void
 }
 
 export const FlagButton = ({
-  disableDropdown = false,
-  forceCallingCode = false,
-  langOfCountryName = DEFAULT_LANG,
-  isFlagsMenuOpened,
-  getFlagElement,
-  unknownFlagElement,
-  isoCode,
-  className,
-  ...iconButtonProps
+  ownerState,
+  displayNames,
+  pickerId,
+  onOpen
 }: FlagButtonProps) => {
-  const displayNames = React.useMemo(() => {
-    return getDisplayNames(langOfCountryName)
-  }, [langOfCountryName])
-
-  const countryName = isoCode ? displayNames.of(isoCode) || '' : ''
-
-  const flagElement = (
-    <Flag isoCode={isoCode}>
-      {isoCode
-        ? getFlagElement(isoCode, {
-            countryName,
-            isSelected: true,
-            imgProps: getDefaultImgProps({ isoCode, countryName })
-          })
-        : unknownFlagElement}
-    </Flag>
+  const {
+    countryCode,
+    isOpen,
+    disabled,
+    disableDropdown,
+    forceCallingCode,
+    classes,
+    slots,
+    slotProps
+  } = ownerState
+  const flagButtonProps = resolveSlotProps(slotProps?.flagButton, ownerState)
+  const DropdownIconSlot = slots?.dropdownIcon
+  const countryName = countryCode
+    ? (displayNames.of(countryCode) ?? countryCode)
+    : ''
+  const className = joinClassNames(
+    telInputClasses.flagButton,
+    classes?.flagButton,
+    flagButtonProps?.className
   )
-
-  const ariaLabel = countryName
-    ? `${countryName}, Open flags menu`
-    : 'Open flags menu'
+  const flag = (
+    <CountryFlag
+      ownerState={ownerState}
+      countryCode={countryCode}
+      countryName={countryName}
+      isSelected
+    />
+  )
 
   return (
     <>
       {disableDropdown ? (
-        <IconButton
-          tabIndex={-1}
-          className={`${flagButtonClass} ${className || ''}`}
-          role="presentation"
-          disableRipple
-          sx={{ pointerEvents: 'none', aspectRatio: '1 / 1' }}
+        <FlagIconButton
+          {...flagButtonProps}
           component="span"
+          role="presentation"
+          tabIndex={-1}
+          disableRipple
+          onClick={undefined}
+          ownerState={ownerState}
+          className={className}
         >
-          {flagElement}
-        </IconButton>
+          {flag}
+        </FlagIconButton>
       ) : (
-        <IconButton
-          aria-label={ariaLabel}
-          className={`${flagButtonClass} ${className || ''}`}
-          aria-haspopup="listbox"
-          sx={{ aspectRatio: '1 / 1' }}
-          aria-controls={isFlagsMenuOpened ? 'select-country' : undefined}
-          aria-expanded={isFlagsMenuOpened ? 'true' : 'false'}
-          {...iconButtonProps}
+        <FlagIconButton
+          aria-label={
+            countryName
+              ? `Select a country, ${countryName} selected`
+              : 'Select a country'
+          }
+          aria-haspopup="dialog"
+          aria-controls={isOpen ? pickerId : undefined}
+          aria-expanded={isOpen}
+          {...flagButtonProps}
+          ownerState={ownerState}
+          disabled={disabled || flagButtonProps?.disabled}
+          className={className}
+          onClick={(event) => {
+            flagButtonProps?.onClick?.(event)
+            onOpen(event.currentTarget)
+          }}
         >
-          {flagElement}
-        </IconButton>
+          {flag}
+          {DropdownIconSlot ? (
+            <DropdownIcon
+              className={joinClassNames(
+                telInputClasses.dropdownIcon,
+                classes?.dropdownIcon
+              )}
+            >
+              <DropdownIconSlot fontSize="small" />
+            </DropdownIcon>
+          ) : null}
+        </FlagIconButton>
       )}
-      {forceCallingCode && isoCode ? (
-        <Styled.CallingCodeSplitted>
-          +{getCallingCodeOfCountry(isoCode)}
-        </Styled.CallingCodeSplitted>
+      {forceCallingCode && countryCode ? (
+        <CallingCode
+          ownerState={ownerState}
+          className={joinClassNames(
+            telInputClasses.callingCode,
+            classes?.callingCode
+          )}
+        >
+          {getCallingCodeWithPlus(countryCode)}
+        </CallingCode>
       ) : null}
     </>
   )

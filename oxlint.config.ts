@@ -5,20 +5,10 @@ import {
   hooks,
   jsxA11y,
   vitest,
-  testingLibrary,
   storybook,
   imports
 } from '@viclafouch/oxc-config'
 
 export default defineConfig({
-  extends: [
-    typescript,
-    react,
-    hooks,
-    jsxA11y,
-    vitest,
-    testingLibrary,
-    storybook,
-    imports
-  ]
+  extends: [typescript, react, hooks, jsxA11y, vitest, storybook, imports]
 })
