@@ -4,12 +4,14 @@ sidebar_position: 3
 
 # API Reference
 
-This article discusses the API and props of **MuiTelInput**. Props are defined within `MuiTelInputProps`.
+The props are defined within `MuiTelInputProps`.
 
 ## `value`
 
-- Type: `string` | `undefined`
-- Default: `''`
+- Type: `string`
+- Default: `undefined`: the component keeps its own value
+
+Start a controlled value at `''`, not at `undefined`.
 
 ### Example
 
@@ -26,7 +28,7 @@ This article discusses the API and props of **MuiTelInput**. Props are defined w
 The first value of a component that keeps its own value, without [`value`](#value).
 
 ```tsx
-<MuiTelInput name="phone" defaultValue={'+33 6'} />
+<MuiTelInput name="phone" defaultValue="+33 6" />
 ```
 
 The form receives the whole number, with its calling code and its extension.
@@ -40,20 +42,20 @@ Gets called once the user updates the tel value.
 
 The callback gives you **2 parameters**:
   1. The new tel [value](#value) stringified
-  2. An object of different useful informations about the tel (`country`, `extension`, etc..)
+  2. The details of the number, a `MuiTelInputInfo`, `null` when they are unknown
 
 ### Example
 
 ```tsx
 const handleChange = (value, info) => {
   /**
-  value: "+33123456789"
+  value: "+1 213 373 4253"
   info: {
-    countryCallingCode: "33",
-    countryCode: "FR",
-    nationalNumber: "123456789",
+    countryCallingCode: "1",
+    countryCode: "US",
+    nationalNumber: "2133734253",
     numberType: "FIXED_LINE_OR_MOBILE",
-    numberValue: "+33123456789",
+    numberValue: "+12133734253",
     extension: null,
     reason: "input"
   }
@@ -76,11 +78,11 @@ Callback fired when the input loses focus. Provides the same `info` object as `o
 const handleBlur = (event, info) => {
   /**
   info: {
-    countryCallingCode: "33",
-    countryCode: "FR",
-    nationalNumber: "123456789",
+    countryCallingCode: "1",
+    countryCode: "US",
+    nationalNumber: "2133734253",
     numberType: "FIXED_LINE_OR_MOBILE",
-    numberValue: "+33123456789",
+    numberValue: "+12133734253",
     extension: null,
     reason: "blur"
   }
@@ -92,7 +94,7 @@ const handleBlur = (event, info) => {
 
 ## `defaultCountry`
 
-- Type: `string`
+- Type: `MuiTelInputCountry`
 - Default: `undefined`
 
 Sets the selected country on component mount
@@ -108,7 +110,7 @@ Sets the selected country on component mount
 - Type: `boolean`
 - Default: `false`
 
-Displays the calling code (e.g: +33) as read-only next to the flag and with a divider instead of as part of the input field. Needs `defaultCountry` prop to be defined or will default to `US`.
+Displays the calling code, such as `+33`, beside the flag, where the user cannot edit it. It needs [`defaultCountry`](#defaultcountry).
 
 ### Example
 
@@ -186,7 +188,7 @@ Autofocus the input when the user selects a country in the list.
 - Type: `boolean`
 - Default: `false`
 
-No country list / The current flag is a `span` instead of a `button`.
+Removes the list of countries. The flag is an image, not a button.
 
 ### Example
 
@@ -199,7 +201,7 @@ No country list / The current flag is a `span` instead of a `button`.
 - Type: `boolean`
 - Default: `false`
 
-Remove format (spaces..) from the input value.
+Removes the spaces from the value.
 
 ### Example
 
@@ -262,7 +264,7 @@ Store the whole value, not `info.numberValue`, which has no extension. The [`val
 - Type: `boolean`
 - Default: `false`
 
-Hides the search field of the list of countries. The arrow keys still move in the list.
+Hides the search field of the list of countries. The arrow keys move in the list.
 
 ### Example
 

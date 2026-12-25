@@ -4,7 +4,7 @@ sidebar_position: 2
 
 # Phone validation
 
-Maybe you need to validate the phone number value and check that it's correct. To do that, just import `matchIsValidTel` from the package and use this function, it will return a `boolean`.
+`matchIsValidTel` says whether a phone number is valid. Its options, all optional, also refuse some countries.
 
 ```jsx
 import React from 'react'
@@ -13,16 +13,22 @@ import { MuiTelInput, matchIsValidTel } from 'mui-tel-input'
 const MyComponent = () => {
   const [value, setValue] = React.useState('+33123456789')
 
-  const handleChange = (newValue) => {
-    matchIsValidTel(newValue, {
-      onlyCountries: [], // optional,
-      excludedCountries: [], // optional
-      continents: [] // optional
-    }) // true | false
-  }
+  const isValid = matchIsValidTel(value, {
+    onlyCountries: ['FR', 'BE'],
+    excludedCountries: [],
+    continents: ['EU']
+  })
 
-  return <MuiTelInput value={value} onChange={handleChange} />
+  return (
+    <MuiTelInput
+      value={value}
+      onChange={(newValue) => setValue(newValue)}
+      error={!isValid}
+    />
+  )
 }
 ```
 
 `matchIsValidTel` has no React in it: you can also call it on your server.
+
+The package also exports [`AsYouType`](https://gitlab.com/catamphetamine/libphonenumber-js#as-you-type-formatter), the formatter of libphonenumber-js.
