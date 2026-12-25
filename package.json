@@ -1,6 +1,6 @@
 {
   "name": "mui-tel-input",
-  "version": "12.0.0",
+  "version": "12.0.1",
   "description": "A phone number input designed for the React library MUI built with libphonenumber-js",
   "keywords": [
     "format",
