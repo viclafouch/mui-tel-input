@@ -4,7 +4,7 @@
 
 > The continent codes that the continents prop accepts.
 
-Below the list of continents code available. These codes can be used for the [`continents`](https://viclafouch.github.io/mui-tel-input/docs/api-reference.md#continents) property of **MuiTelInput**.
+These codes can be used for the [`continents`](https://viclafouch.github.io/mui-tel-input/docs/api-reference.md#continents) property of **MuiTelInput**.
 
 | Code            | Continent
 | --------------- | -------------------------------

@@ -10,11 +10,9 @@ The package ships its types. The props are defined within the `MuiTelInputProps`
 import React from 'react'
 import {
   MuiTelInput,
-  type MuiTelInputProps,
   type MuiTelInputCountry,
   type MuiTelInputInfo,
-  type MuiTelInputContinent,
-  type MuiTelInputReason
+  type MuiTelInputContinent
 } from 'mui-tel-input'
 
 const MyComponent = () => {

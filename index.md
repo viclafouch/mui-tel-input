@@ -2,7 +2,7 @@
 
 # MUI tel input
 
-> A phone number input designed for the React library MUI built with libphonenumber-js
+> A phone number input designed for the React library MUI
 
 This file contains all documentation content in a single document following the llmstxt.org standard.
 
@@ -62,8 +62,6 @@ The props are defined within `MuiTelInputProps`.
 
 Start a controlled value at `''`, not at `undefined`.
 
-#### Example
-
 ```tsx
 <MuiTelInput />
 <MuiTelInput value="+12133734253" />
@@ -93,8 +91,6 @@ The callback gives you **2 parameters**:
   1. The new tel [value](#value) stringified
   2. The details of the number, a `MuiTelInputInfo`, `null` when they are unknown
 
-#### Example
-
 ```tsx
 const handleChange = (value, info) => {
   /**
@@ -119,9 +115,7 @@ const handleChange = (value, info) => {
 - Type: `(event: React.FocusEvent<HTMLInputElement>, info: MuiTelInputInfo) => void`
 - Default: `undefined`
 
-Callback fired when the input loses focus. Provides the same `info` object as `onChange`.
-
-#### Example
+Gets called once the input loses the focus, with the same `info` as [`onChange`](#onchange).
 
 ```tsx
 const handleBlur = (event, info) => {
@@ -146,9 +140,7 @@ const handleBlur = (event, info) => {
 - Type: `MuiTelInputCountry`
 - Default: `undefined`
 
-Sets the selected country on component mount
-
-#### Example
+The country selected when the component appears.
 
 ```tsx
 <MuiTelInput defaultCountry="DE" />
@@ -161,8 +153,6 @@ Sets the selected country on component mount
 
 Displays the calling code, such as `+33`, beside the flag, where the user cannot edit it. It needs [`defaultCountry`](#defaultcountry).
 
-#### Example
-
 ```tsx
 <MuiTelInput forceCallingCode defaultCountry="BE" />
 ```
@@ -172,9 +162,7 @@ Displays the calling code, such as `+33`, beside the flag, where the user cannot
 - Type: `boolean`
 - Default: `false`
 
-Autofocus the input when the user selects a country in the list.
-
-#### Example
+Gives the focus to the input when the user selects a country in the list.
 
 ```tsx
 <MuiTelInput focusOnSelectCountry />
@@ -187,8 +175,6 @@ Autofocus the input when the user selects a country in the list.
 
 [Country codes](https://viclafouch.github.io/mui-tel-input/docs/country-codes.md) to be included in the list of countries.
 
-#### Example
-
 ```tsx
 <MuiTelInput onlyCountries={['FR', 'BE']} />
 ```
@@ -199,8 +185,6 @@ Autofocus the input when the user selects a country in the list.
 - Default: `undefined`
 
 [Country codes](https://viclafouch.github.io/mui-tel-input/docs/country-codes.md) to be excluded of the list of countries.
-
-#### Example
 
 ```tsx
 <MuiTelInput excludedCountries={['CA', 'PT']} />
@@ -213,8 +197,6 @@ Autofocus the input when the user selects a country in the list.
 
 [Country codes](https://viclafouch.github.io/mui-tel-input/docs/country-codes.md) to be highlighted to the top of the list of countries.
 
-#### Example
-
 ```tsx
 <MuiTelInput preferredCountries={['BE', 'FR']} />
 ```
@@ -225,8 +207,6 @@ Autofocus the input when the user selects a country in the list.
 - Default: `undefined`
 
 [Continent codes](https://viclafouch.github.io/mui-tel-input/docs/continent-codes.md) to include a group of countries.
-
-#### Example
 
 ```tsx
 <MuiTelInput continents={['EU', 'OC']} />
@@ -239,8 +219,6 @@ Autofocus the input when the user selects a country in the list.
 
 Removes the list of countries. The flag is an image, not a button.
 
-#### Example
-
 ```tsx
 <MuiTelInput disableDropdown />
 ```
@@ -252,8 +230,6 @@ Removes the list of countries. The flag is an image, not a button.
 
 Removes the spaces from the value.
 
-#### Example
-
 ```tsx
 <MuiTelInput disableFormatting />
 ```
@@ -264,8 +240,6 @@ Removes the spaces from the value.
 - Default: `en`
 
 An `Intl` locale to translate country names (see [Intl locales](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DisplayNames/DisplayNames)). All countries will be translated in this language.
-
-#### Example
 
 ```tsx
 <MuiTelInput langOfCountryName="fr" />
@@ -279,8 +253,6 @@ An `Intl` locale to translate country names (see [Intl locales](https://develope
 Changes the format of the number. It receives the number as `libphonenumber-js` writes it, and its country. Keep the digits, their order and the calling code: change only what separates them.
 
 It is not called when [`disableFormatting`](#disableformatting) is `true`.
-
-#### Example
 
 ```tsx
 // +1 213 373 4253 becomes +1 213-373-4253
@@ -302,8 +274,6 @@ Adds a second field for the extension of the number. The value given to [`onChan
 
 Store the whole value, not `info.numberValue`, which has no extension. The [`value`](#value) prop accepts the usual forms: `ext. 42`, `extension 42`, `x42`, `#42` and `;ext=42`.
 
-#### Example
-
 ```tsx
 <MuiTelInput withExtension defaultCountry="US" />
 ```
@@ -315,8 +285,6 @@ Store the whole value, not `info.numberValue`, which has no extension. The [`val
 
 Hides the search field of the list of countries. The arrow keys move in the list.
 
-#### Example
-
 ```tsx
 <MuiTelInput disableSearch onlyCountries={['FR', 'BE']} />
 ```
@@ -327,8 +295,6 @@ Hides the search field of the list of countries. The arrow keys move in the list
 - Default: `'No country found'`
 
 What to display when no country matches the search.
-
-#### Example
 
 ```tsx
 <MuiTelInput noOptionsText="Aucun pays trouvé" />
@@ -342,7 +308,7 @@ See [Customization](https://viclafouch.github.io/mui-tel-input/docs/css.md).
 
 ## Continent codes
 
-Below the list of continents code available. These codes can be used for the [`continents`](https://viclafouch.github.io/mui-tel-input/docs/api-reference.md#continents) property of **MuiTelInput**.
+These codes can be used for the [`continents`](https://viclafouch.github.io/mui-tel-input/docs/api-reference.md#continents) property of **MuiTelInput**.
 
 | Code            | Continent
 | --------------- | -------------------------------
@@ -521,8 +487,6 @@ declare module '@mui/material/styles' {
 
 `MuiTelInput` also accepts the props of the MUI [TextField](https://mui.com/material-ui/api/text-field/), except `multiline`, `select`, `type`, `inputProps` and `InputProps`. For the last two, use [`slotProps`](https://viclafouch.github.io/mui-tel-input/docs/css.md#slotprops).
 
-#### Example
-
 ```jsx
 <MuiTelInput size="small" variant="outlined" disabled />
 ```
@@ -577,40 +541,39 @@ Need to play around with **MuiTelInput** in a live environment before deciding i
 `MuiTelInput` in a form of [React Hook Form](https://react-hook-form.com/):
 
 ```tsx
-import React from "react";
-import Button from "@mui/material/Button";
-import { MuiTelInput, matchIsValidTel } from "mui-tel-input";
-import { Controller, useForm } from "react-hook-form";
+import React from 'react'
+import Button from '@mui/material/Button'
+import { MuiTelInput, matchIsValidTel } from 'mui-tel-input'
+import { Controller, useForm } from 'react-hook-form'
 
 const App = () => {
   const { control, handleSubmit } = useForm({
     defaultValues: {
-      tel: ""
+      tel: ''
     }
-  });
+  })
 
   const onSubmit = (data) => {
-    alert(JSON.stringify(data));
-  };
+    alert(JSON.stringify(data))
+  }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <Controller
         name="tel"
         control={control}
-        rules={{ validate: (value) => matchIsValidTel(value, { onlyCountries: ['FR'] }) }}
-        render={({ field: { ref: fieldRef, value, ...fieldProps }, fieldState }) => (
+        rules={{ validate: (tel) => matchIsValidTel(tel, { onlyCountries: ['FR'] }) }}
+        render={({ field: { ref, ...field }, fieldState }) => (
           <MuiTelInput
-            {...fieldProps}
-            value={value ?? ''}
-            inputRef={fieldRef}
-            onlyCountries={["FR"]}
-            helperText={fieldState.invalid ? "Tel is invalid" : ""}
+            {...field}
+            inputRef={ref}
+            onlyCountries={['FR']}
+            helperText={fieldState.invalid ? 'Phone number is invalid' : ''}
             error={fieldState.invalid}
           />
         )}
       />
-     <div>
+      <div>
         <Button type="submit" variant="contained" sx={{ mt: 2 }}>
           Submit
         </Button>
@@ -620,7 +583,7 @@ const App = () => {
 }
 ```
 
-[![Edit on CodeSandbox](https://codesandbox.io/static/img/play-codesandbox.svg)](https://codesandbox.io/s/react-hook-form-with-mui-tel-input-o530m7?fontsize=14&hidenavigation=1&theme=dark)
+[![Open in CodeSandbox](https://codesandbox.io/static/img/play-codesandbox.svg)](https://codesandbox.io/s/react-hook-form-with-mui-tel-input-o530m7?fontsize=14&hidenavigation=1&theme=dark)
 
 ---
 
@@ -632,11 +595,9 @@ The package ships its types. The props are defined within the `MuiTelInputProps`
 import React from 'react'
 import {
   MuiTelInput,
-  type MuiTelInputProps,
   type MuiTelInputCountry,
   type MuiTelInputInfo,
-  type MuiTelInputContinent,
-  type MuiTelInputReason
+  type MuiTelInputContinent
 } from 'mui-tel-input'
 
 const MyComponent = () => {

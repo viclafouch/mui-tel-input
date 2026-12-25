@@ -1,6 +1,6 @@
 # MUI tel input
 
-> A phone number input designed for the React library MUI built with libphonenumber-js
+> A phone number input designed for the React library MUI
 
 All the pages in one file: [index.md](https://viclafouch.github.io/mui-tel-input/index.md), also served as llms-full.txt. A live demo runs on https://viclafouch.github.io/mui-tel-input/
 
