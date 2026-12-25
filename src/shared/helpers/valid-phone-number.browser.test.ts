@@ -11,6 +11,17 @@ describe('helpers/valid-phone-number', () => {
       expect(matchIsValidTel('+33626922635')).toBe(true)
     })
 
+    it.each(['Call +33626922635 now', '+33626922635abc', 'tel:+33626922635'])(
+      'should refuse the text around a number in %s',
+      (text) => {
+        expect(matchIsValidTel(text)).toBe(false)
+      }
+    )
+
+    it('should accept an extension', () => {
+      expect(matchIsValidTel('+1 213 373 4253 ext. 42')).toBe(true)
+    })
+
     it('should return false for an excluded country', () => {
       expect(
         matchIsValidTel('+33626922635', {

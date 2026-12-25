@@ -44,27 +44,28 @@ const MyComponent = () => {
 
 ## Next.js integration
 
-Learn how to use MUI Tel Input with [Next.js](https://nextjs.org/).
-
-Once you have installed `MUI Tel Input` in your Next.js project, it is important to transpile it as it is an ESM package first.
-
-```js
-// next.config.mjs
-/** @type {import('next').NextConfig} */
-const nextConfig = {
-  transpilePackages: ['mui-tel-input'],
-  // your config
-}
-
-export default nextConfig
-```
+The components carry `'use client'`: import them from a Server Component or a Client Component, with nothing to configure.
 
 ## [Documentation](https://viclafouch.github.io/mui-tel-input/)
 
 ## Migrate from v11 to v12
 
-The components, their props and the exported names do not change.
-
+- MUI 9 and React 19 are required. With MUI 7 or React 18, stay on v11.
+- The supported browsers are [those of MUI 9](https://mui.com/material-ui/getting-started/supported-platforms/): Chrome 117, Edge 121, Firefox 121 and Safari 17.
+- The components carry `'use client'`: `transpilePackages` is no longer needed in Next.js.
+- `slotProps` also takes functions, and your handlers run beside those of the component instead of replacing them.
+- The theme customizes the component through `components.MuiTelInput`: `defaultProps`, `styleOverrides` and `variants`.
+- The list of countries has a search field, by name, by country code or by calling code. Remove it with [`disableSearch`](https://viclafouch.github.io/mui-tel-input/docs/api-reference/#disablesearch).
+- `MenuProps` becomes [`PopoverProps`](https://viclafouch.github.io/mui-tel-input/docs/api-reference/#popoverprops): the list is no longer a MUI `Menu`. The class names do not change, but the elements that carry them do: an option is a plain `li`, not a `MenuItem`. `aria-haspopup` is now `dialog`.
+- `onCopy` runs before the copy, which drops the spaces of the number, instead of replacing it. Call `event.preventDefault()` in it to copy something else.
+- The caret stays in place when you edit the middle of the number, and Ctrl+Z restores the previous numbers.
+- A pasted international number replaces the current one. A second `+` no longer cuts the number.
+- `countryCode` is always the displayed country, in `onBlur` and after a change of `defaultCountry` too.
+- `preferredCountries` no longer shows a country that `onlyCountries` or `continents` refuses. An empty `onlyCountries` no longer refuses every country.
+- `getNumberType` is no longer exported: `libphonenumber-js` deprecated it. Use `info.numberType`, or `parsePhoneNumber(value).getType()`.
+- `MuiTelInputInfo` has a new key, `extension`, and `reason` can be `'extension'`.
+- New props: [`formatValue`](https://viclafouch.github.io/mui-tel-input/docs/api-reference/#formatvalue), [`withExtension`](https://viclafouch.github.io/mui-tel-input/docs/api-reference/#withextension), [`dropdownIcon`](https://viclafouch.github.io/mui-tel-input/docs/api-reference/#dropdownicon).
+- `autoComplete` defaults to `tel`.
 - The published file is now `dist/index.js`. An import of `mui-tel-input` stays the same. An import of `mui-tel-input/dist/mui-tel-input.es.js` must become `mui-tel-input`.
 - `package.json` has no `main` field anymore, only `exports`. A tool that does not read `exports`, such as webpack 4, no longer finds the package.
 - `libphonenumber-js` is no longer copied into the published file. Your package manager installs it, and your app shares one copy of it.

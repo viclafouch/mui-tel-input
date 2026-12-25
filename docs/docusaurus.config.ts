@@ -8,12 +8,7 @@ export default {
     'A phone number input designed for the React library MUI built with libphonenumber-js',
   url: 'https://viclafouch.github.io',
   baseUrl: '/mui-tel-input/',
-  onBrokenLinks: 'throw',
-  markdown: {
-    hooks: {
-      onBrokenMarkdownLinks: 'warn'
-    }
-  },
+  future: { v4: true },
   favicon: 'img/favicon.ico',
   organizationName: 'viclafouch',
   projectName: 'mui-tel-input',
@@ -43,9 +38,7 @@ export default {
 
   themeConfig: {
     colorMode: {
-      defaultMode: 'dark',
-      disableSwitch: false,
-      respectPrefersColorScheme: false
+      defaultMode: 'dark'
     },
     navbar: {
       title: 'MUI tel input',

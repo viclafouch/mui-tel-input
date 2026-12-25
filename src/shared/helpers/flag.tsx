@@ -1,7 +1,6 @@
 import React from 'react'
-import unknownFlag from '@assets/unknown-flag.png'
 import { flagImgClass } from '@shared/constants/classes'
-import { FLAGS_SVG } from '@shared/constants/flags'
+import { FLAGS_SVG, UNKNOWN_FLAG_SVG } from '@shared/constants/flags'
 import type {
   GetFlagElement,
   MuiTelInputCountry
@@ -9,25 +8,15 @@ import type {
 
 const FLAGPEDIA_IMAGES_URL = 'https://flagcdn.com/w40'
 
-type GetDefaultImgPropsParams = {
-  isoCode: MuiTelInputCountry
-  countryName: string
+function getDefaultImageSrc(isoCode: MuiTelInputCountry): string {
+  return isoCode === 'TA' || isoCode === 'AC'
+    ? FLAGS_SVG[isoCode]
+    : `${FLAGPEDIA_IMAGES_URL}/${isoCode.toLowerCase()}.webp`
 }
 
-const getDefaultImageSrc = (isoCode: MuiTelInputCountry) => {
-  if (isoCode === 'TA' || isoCode === 'AC') {
-    return {
-      TA: FLAGS_SVG.TA,
-      AC: FLAGS_SVG.AC
-    }[isoCode]
-  }
-
-  return `${FLAGPEDIA_IMAGES_URL}/${isoCode.toLowerCase()}.webp`
-}
-
-export const getDefaultImgProps = ({ isoCode }: GetDefaultImgPropsParams) => {
+export function getImgProps(isoCode: MuiTelInputCountry | null) {
   return {
-    src: getDefaultImageSrc(isoCode),
+    src: isoCode ? getDefaultImageSrc(isoCode) : UNKNOWN_FLAG_SVG,
     loading: 'lazy',
     width: 26,
     alt: '',
@@ -35,20 +24,8 @@ export const getDefaultImgProps = ({ isoCode }: GetDefaultImgPropsParams) => {
   } satisfies React.ComponentPropsWithoutRef<'img'>
 }
 
-export const getDefaultFlagElement: GetFlagElement = (
-  isoCode,
-  { countryName }
-) => {
-  // oxlint-disable-next-line jsx-a11y/alt-text -- the alt comes from getDefaultImgProps
-  return <img {...getDefaultImgProps({ isoCode, countryName })} />
+export const getDefaultFlagElement: GetFlagElement = (_, { imgProps }) => {
+  return <img {...imgProps} alt={imgProps.alt ?? ''} />
 }
 
-export const defaultUnknownFlagElement = (
-  <img
-    src={unknownFlag}
-    loading="lazy"
-    width={26}
-    alt=""
-    className={flagImgClass}
-  />
-)
+export const defaultUnknownFlagElement = <img {...getImgProps(null)} alt="" />

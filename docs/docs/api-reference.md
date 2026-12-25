@@ -32,7 +32,6 @@ The callback gives you **2 parameters**:
 ### Example
 
 ```tsx
-
 const handleChange = (value, info) => {
   /**
   value: "+33123456789"
@@ -42,6 +41,7 @@ const handleChange = (value, info) => {
     nationalNumber: "123456789",
     numberType: "FIXED_LINE_OR_MOBILE",
     numberValue: "+33123456789",
+    extension: null,
     reason: "input"
   }
   **/
@@ -68,6 +68,7 @@ const handleBlur = (event, info) => {
     nationalNumber: "123456789",
     numberType: "FIXED_LINE_OR_MOBILE",
     numberValue: "+33123456789",
+    extension: null,
     reason: "blur"
   }
   **/
@@ -86,7 +87,6 @@ Sets the selected country on component mount
 ### Example
 
 ```tsx
-
 <MuiTelInput defaultCountry="DE" />
 ```
 
@@ -207,17 +207,124 @@ An `Intl` locale to translate country names (see [Intl locales](https://develope
 <MuiTelInput langOfCountryName="fr" />
 ```
 
-## `MenuProps`
+## `formatValue`
 
-- Type: [MenuProps](https://mui.com/material-ui/api/menu/)
+- Type: `(value: string, countryCode: MuiTelInputCountry) => string`
 - Default: `undefined`
 
-Props for the MUI [Menu](https://mui.com/material-ui/api/menu/) component.
+Changes the format of the number. It receives the number as `libphonenumber-js` writes it, and its country. Keep the digits, their order and the calling code: change only what separates them.
+
+It is not called when [`disableFormatting`](#disableformatting) is `true`.
 
 ### Example
 
 ```tsx
-<MuiTelInput MenuProps={{ disableAutoFocusItem: true }} />
+// +1 213 373 4253 becomes +1 213-373-4253
+const formatValue = (value, countryCode) => {
+  return countryCode === 'US'
+    ? value.replace(/(\d{3}) (\d{1,3}) ?(\d*)$/, (_, ...groups) => groups.slice(0, 3).filter(Boolean).join('-'))
+    : value
+}
+
+<MuiTelInput formatValue={formatValue} />
+```
+
+## `withExtension`
+
+- Type: `boolean`
+- Default: `false`
+
+Adds a second field for the extension of the number. The value given to [`onChange`](#onchange) becomes `+1 213 373 4253 ext. 42`, which `matchIsValidTel` accepts, and `info.extension` holds `42`.
+
+Store the whole value, not `info.numberValue`, which has no extension. The [`value`](#value) prop accepts the usual forms: `ext. 42`, `extension 42`, `x42`, `#42` and `;ext=42`.
+
+### Example
+
+```tsx
+<MuiTelInput withExtension defaultCountry="US" />
+```
+
+## `ExtensionFieldProps`
+
+- Type: [InputBaseProps](https://mui.com/material-ui/api/input-base/)
+- Default: `undefined`
+
+Props of the field of the [extension](#withextension).
+
+### Example
+
+```tsx
+<MuiTelInput
+  withExtension
+  ExtensionFieldProps={{ placeholder: 'poste', inputProps: { 'aria-label': 'Poste' } }}
+/>
+```
+
+## `disableSearch`
+
+- Type: `boolean`
+- Default: `false`
+
+Hides the search field of the list of countries. The arrow keys still move in the list.
+
+### Example
+
+```tsx
+<MuiTelInput disableSearch onlyCountries={['FR', 'BE']} />
+```
+
+## `SearchFieldProps`
+
+- Type: [InputBaseProps](https://mui.com/material-ui/api/input-base/)
+- Default: `undefined`
+
+Props of the search field. Its placeholder is also its accessible name.
+
+### Example
+
+```tsx
+<MuiTelInput SearchFieldProps={{ placeholder: 'Rechercher un pays' }} />
+```
+
+## `noOptionsText`
+
+- Type: `React.ReactNode`
+- Default: `'No country found'`
+
+What to display when no country matches the search.
+
+### Example
+
+```tsx
+<MuiTelInput noOptionsText="Aucun pays trouvé" />
+```
+
+## `PopoverProps`
+
+- Type: [PopoverProps](https://mui.com/material-ui/api/popover/)
+- Default: `undefined`
+
+Props for the MUI [Popover](https://mui.com/material-ui/api/popover/) that holds the list of countries (except `anchorEl`, `open`, `children` and `keepMounted`, which are managed internally).
+
+### Example
+
+```tsx
+<MuiTelInput PopoverProps={{ disableScrollLock: true }} />
+```
+
+## `dropdownIcon`
+
+- Type: `React.ReactNode`
+- Default: `undefined`
+
+An icon next to the flag, to show that it opens a list. It turns when the list is open.
+
+### Example
+
+```tsx
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
+
+<MuiTelInput dropdownIcon={<ArrowDropDownIcon fontSize="small" />} />
 ```
 
 ## `getFlagElement`
@@ -284,7 +391,7 @@ This prop let you to customize the `IconButton` component of the flag.
 ## `unknownFlagElement`
 
 - Type: `React.ReactNode`
-- Default: `<img src="base64.." loading="lazy" width={26} alt="" />`
+- Default: `<img src="data:image/svg+xml.." loading="lazy" width={26} alt="" />`
 
 This prop let you to customize the `unknown flag`, changed the `width` or `height`, use CDN or SVG component, etc..
 

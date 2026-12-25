@@ -19,11 +19,14 @@ Classes are also abstracted and exported as `classes`, to keep a stable interfac
 | `.MuiTelInput-IconButton`              | `classes.flagButton`        | 	Styles applied to the [IconButton](https://mui.com/material-ui/api/icon-button/) of the current flag. |
 | `.MuiTelInput-Flag`                    | `classes.flagContainer`     | 	Styles applied to the element around the image of a flag.                                             |
 | `.MuiTelInput-FlagImg`              | `classes.flagImg`           | 	Styles applied to the image within a flag element.                                                    |
-| `.MuiTelInput-Menu`                    | `classes.menu`              | 	Styles applied to [Menu](https://mui.com/material-ui/api/menu/) component.                            |
-| `.MuiTelInput-MenuItem`                | `classes.menuItem`          | 	Styles applied to a flag item of the [Menu](https://mui.com/material-ui/api/menu/).                   |
-| `.MuiTelInput-ListItemIcon-flag`       | `classes.listItemIconFlag`  | 	Styles applied to the [ListItemIcon](https://mui.com/material-ui/api/list-item-icon/) of a flag item  |
-| `.MuiTelInput-ListItemText-country`    | `classes.listItemTextCountry` | 	Styles applied to the [ListItemText](https://mui.com/material-ui/api/list-item-text/) of a flag item  |
-| `.MuiTelInput-Typography-calling-code` | `classes.callingCode`       | 	Styles applied to the calling code of a flag item                                                     |
+| `.MuiTelInput-Menu`                    | `classes.menu`              | 	Styles applied to the [Popover](https://mui.com/material-ui/api/popover/) of the list.                           |
+| `.MuiTelInput-MenuItem`                | `classes.menuItem`          | 	Styles applied to a country of the list.                   |
+| `.MuiTelInput-ListItemIcon-flag`       | `classes.listItemIconFlag`  | 	Styles applied to the flag of a country of the list  |
+| `.MuiTelInput-ListItemText-country`    | `classes.listItemTextCountry` | 	Styles applied to the name of a country of the list  |
+| `.MuiTelInput-Typography-calling-code` | `classes.callingCode`       | 	Styles applied to the calling code of a country of the list                                                     |
+| `.MuiTelInput-DropdownIcon` | `classes.dropdownIcon` | Styles applied to the element around the [dropdown icon](/docs/api-reference/#dropdownicon). |
+| `.MuiTelInput-SearchField` | `classes.searchField` | Styles applied to the search field of the list. |
+| `.MuiTelInput-ExtensionField` | `classes.extensionField` | Styles applied to the field of the [extension](/docs/api-reference/#withextension). |
 
 For example: target the `.MuiTelInput-Flag` global class name to customize the current selected flag.
 
@@ -59,5 +62,50 @@ const WithStyledFlag = styled(MuiTelInput)`
 
 function MyComponent() {
   return <WithStyledFlag />
+}
+```
+
+## Theme
+
+The theme customizes every `MuiTelInput` of your app, as it does [any MUI component](https://mui.com/material-ui/customization/theme-components/).
+
+```jsx
+import { createTheme } from '@mui/material/styles'
+
+const theme = createTheme({
+  components: {
+    MuiTelInput: {
+      defaultProps: { defaultCountry: 'FR', preferredCountries: ['FR', 'BE'] },
+      styleOverrides: {
+        root: { maxWidth: 400 },
+        popover: { marginBlockStart: 8 }
+      }
+    }
+  }
+})
+```
+
+In TypeScript, declare the component once in your app, as [MUI does for a custom component](https://mui.com/material-ui/customization/creating-themed-components/#typescript):
+
+```ts
+import type { ComponentsOverrides, ComponentsVariants, Theme } from '@mui/material/styles'
+import type { MuiTelInputProps } from 'mui-tel-input'
+
+declare module '@mui/material/styles' {
+  interface ComponentNameToClassKey {
+    MuiTelInput: 'root' | 'popover' | 'extensionField'
+  }
+
+  interface ComponentsPropsList {
+    MuiTelInput: Partial<MuiTelInputProps>
+  }
+
+  interface Components {
+    MuiTelInput?: {
+      defaultProps?: ComponentsPropsList['MuiTelInput']
+      styleOverrides?: ComponentsOverrides<Theme>['MuiTelInput']
+      variants?: ComponentsVariants['MuiTelInput']
+    }
+  }
 }
 ```

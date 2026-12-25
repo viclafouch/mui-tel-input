@@ -1,9 +1,20 @@
 import { defineConfig } from 'tsdown'
 
+const MUI_9_BROWSERS = [
+  'chrome117',
+  'edge121',
+  'firefox121',
+  'safari17',
+  'ios17'
+]
+
 export default defineConfig({
   entry: 'src/index.ts',
   platform: 'neutral',
-  loader: { '.png': 'dataurl' },
+  tsconfig: 'tsconfig.build.json',
+  target: MUI_9_BROWSERS,
+  unbundle: true,
+  checks: { moduleLevelDirective: false },
   dts: { generator: 'tsrs', typecheck: true },
   deps: {
     onlyBundle: [],

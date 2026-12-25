@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { MuiTelInputCountry } from '@shared/constants/countries'
+import { ISO_CODES, type MuiTelInputCountry } from '@shared/constants/countries'
 import { DEFAULT_LANG } from '@shared/constants/lang'
 import { filterCountries } from '@shared/helpers/country'
 import { getDisplayNames } from '@shared/helpers/intl'
@@ -29,7 +29,7 @@ describe('helpers/country', () => {
 
     it('should only contain EU and SA countries except excluded countries', () => {
       expect(
-        filterCountries(COUNTRIES, COUNTRIES_DISPLAY_NAME, {
+        filterCountries(ISO_CODES, COUNTRIES_DISPLAY_NAME, {
           continents: ['EU', 'SA'],
           excludedCountries: ['BE', 'FR', 'VE']
         })
@@ -43,6 +43,15 @@ describe('helpers/country', () => {
           onlyCountries: ['BE', 'FR', 'VE']
         })
       ).toStrictEqual(['BE', 'FR', 'VE'])
+    })
+
+    it('should put the preferred countries that are accepted first', () => {
+      expect(
+        filterCountries(COUNTRIES, COUNTRIES_DISPLAY_NAME, {
+          preferredCountries: ['VE', 'US', 'FR'],
+          excludedCountries: ['US']
+        })
+      ).toStrictEqual(['VE', 'FR', 'BE'])
     })
 
     it('should sort alphabetically by translated name', () => {

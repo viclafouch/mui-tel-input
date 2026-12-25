@@ -1,88 +1,87 @@
 import React from 'react'
 import { Flag } from '@components/flag/flag'
-import IconButton, { type IconButtonProps } from '@mui/material/IconButton'
-import { flagButtonClass } from '@shared/constants/classes'
+import type { IconButtonProps } from '@mui/material/IconButton'
+import {
+  dropdownIconClass,
+  flagButtonClass,
+  flagContainerClass
+} from '@shared/constants/classes'
 import type { MuiTelInputCountry } from '@shared/constants/countries'
-import { DEFAULT_LANG } from '@shared/constants/lang'
-import { getCallingCodeOfCountry } from '@shared/helpers/country'
-import { getDefaultImgProps } from '@shared/helpers/flag'
-import { getDisplayNames } from '@shared/helpers/intl'
+import { getCallingCodeWithPlus } from '@shared/helpers/country'
 import type { GetFlagElement } from '@shared/types/mui-tel-input'
-import { Styled } from './flag-button.styled'
+import { CallingCode, DropdownIcon, FlagIconButton } from './flag-button.styled'
 
-export type FlagButtonProps = IconButtonProps & {
+type FlagButtonProps = IconButtonProps & {
   isoCode: MuiTelInputCountry | null
-  forceCallingCode?: boolean
-  isFlagsMenuOpened: boolean
-  langOfCountryName?: string
-  disableDropdown?: boolean
+  displayNames: Intl.DisplayNames
+  forceCallingCode: boolean
+  isPickerOpen: boolean
+  pickerId: string
+  disableDropdown: boolean
+  dropdownIcon: React.ReactNode
   getFlagElement: GetFlagElement
   unknownFlagElement: React.ReactNode
 }
 
 export const FlagButton = ({
-  disableDropdown = false,
-  forceCallingCode = false,
-  langOfCountryName = DEFAULT_LANG,
-  isFlagsMenuOpened,
+  isoCode,
+  displayNames,
+  forceCallingCode,
+  isPickerOpen,
+  pickerId,
+  disableDropdown,
+  dropdownIcon,
   getFlagElement,
   unknownFlagElement,
-  isoCode,
   className,
-  ...iconButtonProps
+  ...restIconButtonProps
 }: FlagButtonProps) => {
-  const displayNames = React.useMemo(() => {
-    return getDisplayNames(langOfCountryName)
-  }, [langOfCountryName])
-
-  const countryName = isoCode ? displayNames.of(isoCode) || '' : ''
-
-  const flagElement = (
-    <Flag isoCode={isoCode}>
-      {isoCode
-        ? getFlagElement(isoCode, {
-            countryName,
-            isSelected: true,
-            imgProps: getDefaultImgProps({ isoCode, countryName })
-          })
-        : unknownFlagElement}
-    </Flag>
+  const countryName = isoCode ? (displayNames.of(isoCode) ?? isoCode) : ''
+  const flagElement = isoCode ? (
+    <Flag
+      isoCode={isoCode}
+      countryName={countryName}
+      isSelected
+      getFlagElement={getFlagElement}
+    />
+  ) : (
+    <span className={flagContainerClass}>{unknownFlagElement}</span>
   )
-
-  const ariaLabel = countryName
-    ? `${countryName}, Open flags menu`
-    : 'Open flags menu'
 
   return (
     <>
       {disableDropdown ? (
-        <IconButton
+        <FlagIconButton
           tabIndex={-1}
           className={`${flagButtonClass} ${className || ''}`}
           role="presentation"
           disableRipple
-          sx={{ pointerEvents: 'none', aspectRatio: '1 / 1' }}
+          sx={{ pointerEvents: 'none' }}
           component="span"
         >
           {flagElement}
-        </IconButton>
+        </FlagIconButton>
       ) : (
-        <IconButton
-          aria-label={ariaLabel}
+        <FlagIconButton
+          aria-label={
+            countryName ? `${countryName}, Open flags menu` : 'Open flags menu'
+          }
+          aria-haspopup="dialog"
+          aria-controls={isPickerOpen ? pickerId : undefined}
+          aria-expanded={isPickerOpen}
+          {...restIconButtonProps}
           className={`${flagButtonClass} ${className || ''}`}
-          aria-haspopup="listbox"
-          sx={{ aspectRatio: '1 / 1' }}
-          aria-controls={isFlagsMenuOpened ? 'select-country' : undefined}
-          aria-expanded={isFlagsMenuOpened ? 'true' : 'false'}
-          {...iconButtonProps}
         >
           {flagElement}
-        </IconButton>
+          {dropdownIcon ? (
+            <DropdownIcon className={dropdownIconClass}>
+              {dropdownIcon}
+            </DropdownIcon>
+          ) : null}
+        </FlagIconButton>
       )}
       {forceCallingCode && isoCode ? (
-        <Styled.CallingCodeSplitted>
-          +{getCallingCodeOfCountry(isoCode)}
-        </Styled.CallingCodeSplitted>
+        <CallingCode>{getCallingCodeWithPlus(isoCode)}</CallingCode>
       ) : null}
     </>
   )

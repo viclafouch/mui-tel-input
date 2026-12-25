@@ -25,5 +25,4 @@ const MyComponent = () => {
 }
 ```
 
-
-
+`matchIsValidTel` has no React in it: you can also call it on your server.

@@ -1,0 +1,413 @@
+import React from 'react'
+import { describe, expect, it, vi } from 'vitest'
+import { render } from 'vitest-browser-react'
+import { page, userEvent } from 'vitest/browser'
+import { createTheme, ThemeProvider } from '@mui/material/styles'
+import {
+  MuiTelInput,
+  type MuiTelInputInfo,
+  type MuiTelInputProps
+} from './index'
+import { ControlledTelInput } from './test/controlled-tel-input'
+import {
+  getFlagButton,
+  getInput,
+  getInputElement,
+  selectCountry,
+  typeText
+} from './test/utils'
+
+type ChangeHandler = NonNullable<MuiTelInputProps['onChange']>
+
+function joinWithDashes(value: string, isoCode: string) {
+  return { US: value.replaceAll(' ', '-') }[isoCode] ?? value
+}
+
+describe('components/MuiTelInput value', () => {
+  it('should format the typed number and give its details', async () => {
+    const handleChange = vi.fn<ChangeHandler>()
+    await render(<ControlledTelInput onChange={handleChange} />)
+    await typeText('+12133734253')
+
+    await expect.element(getInput()).toHaveValue('+1 213 373 4253')
+    expect(handleChange).toHaveBeenLastCalledWith('+1 213 373 4253', {
+      countryCallingCode: '1',
+      countryCode: 'US',
+      nationalNumber: '2133734253',
+      numberType: 'FIXED_LINE_OR_MOBILE',
+      numberValue: '+12133734253',
+      extension: null,
+      reason: 'input'
+    })
+  })
+
+  it('should give the details of a national value on blur', async () => {
+    const handleInfo = vi.fn<(info: MuiTelInputInfo) => void>()
+    await render(
+      <ControlledTelInput
+        value="0626922631"
+        defaultCountry="FR"
+        onBlur={(_event, info) => {
+          handleInfo(info)
+        }}
+      />
+    )
+    await getInput().click()
+    await userEvent.tab()
+
+    expect(handleInfo).toHaveBeenCalledWith(
+      expect.objectContaining({ numberValue: '+33626922631' })
+    )
+  })
+
+  it('should not format with disableFormatting', async () => {
+    const handleChange = vi.fn<ChangeHandler>()
+    await render(
+      <ControlledTelInput
+        disableFormatting
+        defaultCountry="FR"
+        onChange={handleChange}
+      />
+    )
+    await typeText('626')
+
+    await expect.element(getInput()).toHaveValue('+33626')
+    expect(handleChange).toHaveBeenLastCalledWith(
+      '+33626',
+      expect.objectContaining({ countryCode: 'FR', nationalNumber: '626' })
+    )
+  })
+
+  it('should format with formatValue, typed or given', async () => {
+    const { rerender } = await render(
+      <ControlledTelInput formatValue={joinWithDashes} defaultCountry="US" />
+    )
+    await typeText('2133734253')
+
+    await expect.element(getInput()).toHaveValue('+1-213-373-4253')
+
+    await rerender(
+      <MuiTelInput
+        label="Phone"
+        formatValue={joinWithDashes}
+        value="+12133734254"
+      />
+    )
+
+    await expect.element(getInput()).toHaveValue('+1-213-373-4254')
+  })
+
+  it('should follow the value of the parent without calling onChange', async () => {
+    const handleChange = vi.fn<ChangeHandler>()
+    const { rerender } = await render(
+      <MuiTelInput label="Phone" value="+328732" onChange={handleChange} />
+    )
+
+    await expect.element(getInput()).toHaveValue('+32 87 32')
+
+    await rerender(
+      <MuiTelInput label="Phone" value="+338732" onChange={handleChange} />
+    )
+
+    await expect.element(getInput()).toHaveValue('+33 873 2')
+    await expect.element(getFlagButton()).toHaveAccessibleName(/^France/u)
+    expect(handleChange).not.toHaveBeenCalled()
+  })
+
+  it('should show the calling code when the value becomes empty', async () => {
+    const { rerender } = await render(
+      <MuiTelInput label="Phone" defaultCountry="BE" value="+328732" />
+    )
+    await rerender(<MuiTelInput label="Phone" defaultCountry="BE" value="" />)
+
+    await expect.element(getInput()).toHaveValue('+32')
+  })
+
+  it('should announce the new calling code when defaultCountry changes', async () => {
+    const handleChange = vi.fn<ChangeHandler>()
+    const { rerender } = await render(
+      <ControlledTelInput defaultCountry="FR" onChange={handleChange} />
+    )
+
+    await expect.element(getInput()).toHaveValue('+33')
+
+    await rerender(
+      <ControlledTelInput defaultCountry="BE" onChange={handleChange} />
+    )
+
+    await expect.element(getInput()).toHaveValue('+32')
+    expect(handleChange).toHaveBeenCalledTimes(1)
+    expect(handleChange).toHaveBeenCalledWith(
+      '+32',
+      expect.objectContaining({ countryCode: 'BE', reason: 'country' })
+    )
+  })
+
+  it.each([
+    { onlyCountries: ['BE'] },
+    { excludedCountries: ['FR'] },
+    { continents: ['SA'] }
+  ] satisfies MuiTelInputProps[])(
+    'should show a number refused by %o without a country',
+    async (props) => {
+      const handleChange = vi.fn<ChangeHandler>()
+      await render(<ControlledTelInput {...props} onChange={handleChange} />)
+      await typeText('+33 6 26')
+
+      await expect.element(getInput()).toHaveValue('+33626')
+      await expect
+        .element(getFlagButton())
+        .toHaveAccessibleName('Open flags menu')
+      expect(handleChange).toHaveBeenLastCalledWith(
+        '+33626',
+        expect.objectContaining({ countryCode: null, nationalNumber: null })
+      )
+    }
+  )
+
+  it('should change the country with the calling code', async () => {
+    await render(<ControlledTelInput defaultCountry="FR" />)
+    await typeText('{Backspace}2')
+
+    await expect.element(getInput()).toHaveValue('+32')
+    await expect.element(getFlagButton()).toHaveAccessibleName(/^Belgium/u)
+  })
+})
+
+describe('components/MuiTelInput forceCallingCode', () => {
+  it('should keep the calling code out of the input', async () => {
+    const handleChange = vi.fn<ChangeHandler>()
+    await render(
+      <ControlledTelInput
+        defaultCountry="FR"
+        forceCallingCode
+        onChange={handleChange}
+      />
+    )
+    await typeText('626922631')
+
+    await expect.element(getInput()).toHaveValue('6 26 92 26 31')
+    await expect.element(page.getByText('+33')).toBeVisible()
+    expect(handleChange).toHaveBeenLastCalledWith(
+      '+33 6 26 92 26 31',
+      expect.objectContaining({ numberValue: '+33626922631' })
+    )
+  })
+
+  it('should take the country of a typed international number', async () => {
+    await render(<ControlledTelInput defaultCountry="SE" forceCallingCode />)
+    await typeText('+358 40 123456')
+
+    await expect.element(getInput()).toHaveValue('40 123456')
+    await expect.element(page.getByText('+358')).toBeVisible()
+  })
+
+  it('should follow the value and the defaultCountry of the parent', async () => {
+    const { rerender } = await render(
+      <MuiTelInput
+        label="Phone"
+        forceCallingCode
+        defaultCountry="US"
+        value="+33626"
+      />
+    )
+
+    await expect.element(getInput()).toHaveValue('6 26')
+
+    await rerender(
+      <MuiTelInput
+        label="Phone"
+        forceCallingCode
+        defaultCountry="BE"
+        value=""
+      />
+    )
+
+    await expect.element(getInput()).toHaveValue('')
+    await expect.element(page.getByText('+32')).toBeVisible()
+  })
+})
+
+describe('components/MuiTelInput shared calling codes', () => {
+  it('should keep the selected country, in onChange too', async () => {
+    const handleChange = vi.fn<ChangeHandler>()
+    await render(
+      <ControlledTelInput defaultCountry="US" onChange={handleChange} />
+    )
+    await selectCountry('CA')
+    await typeText('2133734253')
+
+    await expect.element(getInput()).toHaveValue('+1 213 373 4253')
+    await expect.element(getFlagButton()).toHaveAccessibleName(/^Canada/u)
+    expect(handleChange).toHaveBeenLastCalledWith(
+      '+1 213 373 4253',
+      expect.objectContaining({ countryCode: 'CA' })
+    )
+  })
+
+  it('should keep the default country with forceCallingCode', async () => {
+    await render(<ControlledTelInput defaultCountry="GP" forceCallingCode />)
+    await typeText('690123456')
+
+    await expect.element(getFlagButton()).toHaveAccessibleName(/^Guadeloupe/u)
+  })
+})
+
+describe('components/MuiTelInput extension', () => {
+  it('should sit beside the end adornment of the consumer', async () => {
+    await render(
+      <ControlledTelInput
+        withExtension
+        slotProps={{ input: { endAdornment: <span>Valid</span> } }}
+      />
+    )
+
+    await expect.element(page.getByText('Valid')).toBeVisible()
+    await expect
+      .element(page.getByRole('textbox', { name: 'Extension' }))
+      .toBeVisible()
+  })
+
+  it('should read, then write the extension of the value', async () => {
+    const handleChange = vi.fn<ChangeHandler>()
+    await render(
+      <ControlledTelInput
+        withExtension
+        value="+1 213 373 4253 extension 32"
+        onChange={handleChange}
+      />
+    )
+    const extension = page.getByRole('textbox', { name: 'Extension' })
+
+    await expect.element(getInput()).toHaveValue('+1 213 373 4253')
+    await expect.element(extension).toHaveValue('32')
+
+    await extension.click()
+    await userEvent.keyboard('{End}a1')
+
+    expect(handleChange).toHaveBeenLastCalledWith(
+      '+1 213 373 4253 ext. 321',
+      expect.objectContaining({ extension: '321', reason: 'extension' })
+    )
+
+    await extension.clear()
+
+    expect(handleChange).toHaveBeenLastCalledWith(
+      '+1 213 373 4253',
+      expect.objectContaining({ extension: null })
+    )
+  })
+})
+
+describe('components/MuiTelInput events and integration', () => {
+  it('should give the details of the value on blur, even untouched', async () => {
+    const handleInfo = vi.fn<(info: MuiTelInputInfo) => void>()
+    await render(
+      <ControlledTelInput
+        value="+33626"
+        onBlur={(_event, info) => {
+          handleInfo(info)
+        }}
+      />
+    )
+    await getInput().click()
+    await userEvent.tab()
+
+    expect(handleInfo).toHaveBeenCalledWith(
+      expect.objectContaining({
+        countryCode: 'FR',
+        nationalNumber: '626',
+        reason: 'blur'
+      })
+    )
+  })
+
+  it('should put the caret at the end when the Tab key focuses the input', async () => {
+    await render(<ControlledTelInput defaultCountry="FR" disableDropdown />)
+    await userEvent.tab()
+
+    await expect.element(getInput()).toHaveFocus()
+    expect(getInputElement().selectionStart).toBe('+33'.length)
+  })
+
+  it('should keep its picker beside the slotProps of the consumer', async () => {
+    const inputRef = React.createRef<HTMLDivElement>()
+    await render(
+      <ControlledTelInput
+        value="+33626"
+        slotProps={{
+          input: { ref: inputRef },
+          inputLabel: { className: 'from-consumer' }
+        }}
+      />
+    )
+
+    await expect
+      .element(page.getByText('Phone').first())
+      .toHaveClass('from-consumer')
+
+    await getFlagButton().click()
+
+    await expect.element(page.getByRole('listbox')).toBeVisible()
+    expect(inputRef.current).toHaveClass('MuiInputBase-root')
+  })
+
+  it('should disable the input and the button', async () => {
+    await render(<ControlledTelInput disabled />)
+
+    await expect.element(getInput()).toBeDisabled()
+    await expect.element(getFlagButton()).toBeDisabled()
+  })
+
+  it('should render no button with disableDropdown', async () => {
+    await render(<ControlledTelInput defaultCountry="FR" disableDropdown />)
+
+    expect(page.getByRole('button').elements()).toHaveLength(0)
+    await expect.element(page.getByTestId('FR')).toBeInTheDocument()
+  })
+
+  it('should read its default props from the theme', async () => {
+    const components = {
+      MuiButton: {},
+      MuiTelInput: {
+        defaultProps: { defaultCountry: 'BE' },
+        variants: [
+          { props: { defaultCountry: 'BE' }, style: { opacity: '0.5' } }
+        ]
+      }
+    }
+    const theme = createTheme({ components })
+    await render(
+      <ThemeProvider theme={theme}>
+        <ControlledTelInput classes={{ root: 'from-consumer' }} />
+      </ThemeProvider>
+    )
+
+    await expect.element(getInput()).toHaveValue('+32')
+    expect(document.querySelector('.from-consumer')).toHaveStyle({
+      opacity: '0.5'
+    })
+  })
+
+  it.each([
+    { defaultCountry: 'FR', excludedCountries: ['FR'] },
+    { onlyCountries: ['FR'], excludedCountries: ['FR'] },
+    { defaultCountry: 'FR', onlyCountries: ['BE'] },
+    { defaultCountry: 'FR', continents: ['NA'] }
+  ] satisfies MuiTelInputProps[])(
+    'should warn about the contradiction of %o',
+    async (props) => {
+      const consoleError = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => {})
+      await render(<ControlledTelInput {...props} />)
+
+      expect(consoleError).toHaveBeenCalledTimes(1)
+      expect(consoleError).toHaveBeenCalledWith(
+        expect.stringContaining('[mui-tel-input] Not expected')
+      )
+
+      consoleError.mockRestore()
+    }
+  )
+})

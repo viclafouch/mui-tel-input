@@ -1,14 +1,46 @@
-import { grey } from '@mui/material/colors'
+import type React from 'react'
+import IconButton, { type IconButtonProps } from '@mui/material/IconButton'
 import { styled } from '@mui/material/styles'
-import Typography from '@mui/material/Typography'
+import Typography, { type TypographyProps } from '@mui/material/Typography'
+import { flagContainerClass } from '@shared/constants/classes'
 
-const Styled = {
-  CallingCodeSplitted: styled(Typography)({
-    borderRight: `1px solid ${grey[300]}`,
-    paddingRight: 10,
+export const FlagIconButton: React.ComponentType<IconButtonProps> = styled(
+  IconButton
+)({
+  minWidth: 42,
+  minHeight: 42,
+
+  [`& .${flagContainerClass}`]: {
+    display: 'flex',
+    alignItems: 'center'
+  }
+})
+
+export const DropdownIcon: React.ComponentType<React.ComponentProps<'span'>> =
+  styled('span')(({ theme }) => {
+    return {
+      display: 'flex',
+      transition: theme.transitions.create('rotate', {
+        duration: theme.transitions.duration.shortest
+      }),
+
+      '[aria-expanded="true"] > &': {
+        rotate: '180deg'
+      },
+
+      '@media (prefers-reduced-motion: reduce)': {
+        transition: 'none'
+      }
+    }
+  })
+
+export const CallingCode: React.ComponentType<TypographyProps> = styled(
+  Typography
+)(({ theme }) => {
+  return {
+    borderInlineEnd: `1px solid ${(theme.vars ?? theme).palette.divider}`,
+    paddingInlineEnd: 10,
     cursor: 'default',
     pointerEvents: 'none'
-  })
-}
-
-export { Styled }
+  }
+})

@@ -11,11 +11,11 @@ npm install mui-tel-input
 
 This package requires the following peer dependencies:
 
-- `@mui/material` >= 7.0.0
-- `@emotion/react` >= 11.13.0
-- `@emotion/styled` >= 11.13.0
-- `react` >= 18.0.0
-- `react-dom` >= 18.0.0
+- `@mui/material` >= 9.0.0
+- `@emotion/react` >= 11.5.0
+- `@emotion/styled` >= 11.3.0
+- `react` >= 19.0.0
+- `react-dom` >= 19.0.0
 
 ## Simple usage
 
@@ -40,20 +40,7 @@ const MyComponent = () => {
 
 ## Next.js integration
 
-Learn how to use MUI Tel Input with [Next.js](https://nextjs.org/).
-
-Once you have installed `MUI Tel Input` in your next.js project, it is important to transpile it as it is an ESM package first.
-
-```js
-// next.config.mjs
-/** @type {import('next').NextConfig} */
-const nextConfig = {
- transpilePackages: ['mui-tel-input'],
- // your config
-}
-
-export default nextConfig
-```
+The components carry `'use client'`: import them from a Server Component or a Client Component, with nothing to configure.
 
 ## Congratulations !
 

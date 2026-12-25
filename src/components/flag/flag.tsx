@@ -1,17 +1,29 @@
 import React from 'react'
 import { flagContainerClass } from '@shared/constants/classes'
 import type { MuiTelInputCountry } from '@shared/constants/countries'
-import { Styled } from './flag.styled'
+import { getImgProps } from '@shared/helpers/flag'
+import type { GetFlagElement } from '@shared/types/mui-tel-input'
 
-export type FlagProps = {
-  isoCode: MuiTelInputCountry | null
-  children: React.ReactNode
+type FlagProps = {
+  isoCode: MuiTelInputCountry
+  countryName: string
+  isSelected: boolean
+  getFlagElement: GetFlagElement
 }
 
-export const Flag = ({ isoCode, children }: FlagProps) => {
+export const Flag = ({
+  isoCode,
+  countryName,
+  isSelected,
+  getFlagElement
+}: FlagProps) => {
   return (
-    <Styled.Flag data-testid={isoCode} className={flagContainerClass}>
-      {children}
-    </Styled.Flag>
+    <span data-testid={isoCode} className={flagContainerClass}>
+      {getFlagElement(isoCode, {
+        countryName,
+        isSelected,
+        imgProps: getImgProps(isoCode)
+      })}
+    </span>
   )
 }

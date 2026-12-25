@@ -1,5 +1,7 @@
-import type { Preview } from '@storybook/react-vite'
+import addonDocs from '@storybook/addon-docs'
+import { definePreview } from '@storybook/react-vite'
 
-export default {
+export default definePreview({
+  addons: [addonDocs()],
   tags: ['autodocs']
-} satisfies Preview
+})

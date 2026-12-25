@@ -7,6 +7,9 @@ export const menuItemClass = 'MuiTelInput-MenuItem'
 export const listItemIconFlagClass = 'MuiTelInput-ListItemIcon-flag'
 export const listItemTextCountryClass = 'MuiTelInput-ListItemText-country'
 export const callingCodeClass = 'MuiTelInput-Typography-calling-code'
+export const dropdownIconClass = 'MuiTelInput-DropdownIcon'
+export const searchFieldClass = 'MuiTelInput-SearchField'
+export const extensionFieldClass = 'MuiTelInput-ExtensionField'
 
 export const classes = {
   textField: textFieldClass,
@@ -17,5 +20,8 @@ export const classes = {
   menuItem: menuItemClass,
   listItemIconFlag: listItemIconFlagClass,
   listItemTextCountry: listItemTextCountryClass,
-  callingCode: callingCodeClass
+  callingCode: callingCodeClass,
+  dropdownIcon: dropdownIconClass,
+  searchField: searchFieldClass,
+  extensionField: extensionFieldClass
 } as const satisfies Record<string, string>

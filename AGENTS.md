@@ -14,13 +14,15 @@ Phone number input component for MUI (Material UI), published on NPM as `mui-tel
 - `pnpm typecheck` — Check the types of the library and of `docs/` with `tsrs`
 - `pnpm lint` — Oxlint
 - `pnpm fallow` — Unused code and dependencies, copies, complexity and security, with Fallow
-- `pnpm test` — Run tests with Vitest
+- `pnpm test` — Run the tests in Chromium with Vitest. The first time: `pnpm exec playwright install chromium --only-shell`
 - `pnpm storybook` — Local Storybook dev server
 - `pnpm release major|minor|patch` — Build, bump the version, commit and tag
 
 ## Tooling
 
 - `tsdown.config.ts` builds the library. `vite.config.ts` serves only Vitest and Storybook.
+- The build targets the browsers of MUI 9. It keeps one file per module, so that `'use client'` stays on the components alone.
+- `playwright` is pinned: the image of the `unit` job in `ci.yml` carries the same version.
 - `tsdown` writes the `exports` field of `package.json`: change the config, not the field.
 - `typescript` stays in `devDependencies` for the Storybook props table alone, until it reads the types through `tsrs` ([storybookjs/storybook#38388](https://github.com/storybookjs/storybook/pull/38388)).
 
@@ -47,5 +49,5 @@ This builds the Docusaurus site and pushes to the `gh-pages` branch. The site is
 
 - Monitor open issues and pull requests on GitHub
 - The library is used by 100k+ weekly downloads — changes must be well tested
-- Peer dependencies: MUI, Emotion, React — keep ranges broad for consumer compatibility
+- Peer dependencies: the current major of MUI and of React. An older major stays served by the previous major of this package
 - Runtime dependency: `libphonenumber-js` — an external import, installed with the library and never copied into `dist/`
