@@ -9,7 +9,11 @@ import {
   type MuiTelInputProps,
   telInputClasses
 } from './index'
-import { ControlledTelInput } from './test/controlled-tel-input'
+import {
+  ControlledTelInput,
+  DigitsTelInput,
+  NationalTelInput
+} from './test/controlled-tel-input'
 import {
   getFlagButton,
   getInput,
@@ -59,6 +63,46 @@ describe('components/MuiTelInput value', () => {
     expect(handleInfo).toHaveBeenCalledWith(
       expect.objectContaining({ numberValue: '+33626922631' })
     )
+  })
+
+  it('should keep its digits when the parent stores them without the plus', async () => {
+    await render(<DigitsTelInput />)
+    await typeText('612345678')
+
+    await expect.element(getInput()).toHaveValue('33 6 12 34 56 78')
+  })
+
+  it('should keep the digits of another country when the parent stores them without the plus', async () => {
+    const handleChange = vi.fn<ChangeHandler>()
+    await render(<DigitsTelInput onChange={handleChange} />)
+    await selectCountry('GB')
+    await typeText('2079460000')
+
+    expect(handleChange).toHaveBeenLastCalledWith(
+      '+44 20 7946 0000',
+      expect.objectContaining({ countryCode: 'GB' })
+    )
+  })
+
+  it('should format a number that belongs to no country', async () => {
+    await render(<ControlledTelInput defaultCountry="FR" />)
+    await getInput().click()
+    await userEvent.keyboard('{ControlOrMeta>}a{/ControlOrMeta}+80012345678')
+
+    await expect.element(getInput()).toHaveValue('+800 1234 5678')
+  })
+
+  it('should accept the number of a country that the list shows', async () => {
+    await render(
+      <ControlledTelInput onlyCountries={['US']} continents={['EU']} />
+    )
+    await selectCountry('US')
+    await typeText('213')
+
+    await expect.element(getInput()).toHaveValue('+1 213')
+    await expect
+      .element(getFlagButton())
+      .toHaveAccessibleName(/United States selected$/u)
   })
 
   it('should not format with disableFormatting', async () => {
@@ -250,6 +294,71 @@ describe('components/MuiTelInput shared calling codes', () => {
       '+1 213 373 4253',
       expect.objectContaining({ countryCode: 'CA' })
     )
+  })
+
+  it.each([
+    { text: '+1 213', isoCode: 'US', country: 'United States' },
+    { text: '+1 204 234 5678', isoCode: 'CA', country: 'Canada' },
+    { text: '+44 791', isoCode: 'GB', country: 'United Kingdom' },
+    { text: '+590', isoCode: 'GP', country: 'Guadeloupe' }
+  ])(
+    'should leave France for $country when $text is typed',
+    async ({ text, isoCode, country }) => {
+      const handleChange = vi.fn<ChangeHandler>()
+      await render(
+        <ControlledTelInput defaultCountry="FR" onChange={handleChange} />
+      )
+      await getInput().click()
+      await userEvent.keyboard(`{ControlOrMeta>}a{/ControlOrMeta}${text}`)
+
+      await expect.element(getInput()).toHaveValue(text)
+      await expect
+        .element(getFlagButton())
+        .toHaveAccessibleName(`Select a country, ${country} selected`)
+      expect(handleChange).toHaveBeenLastCalledWith(
+        text,
+        expect.objectContaining({ countryCode: isoCode })
+      )
+    }
+  )
+
+  it('should keep a guessed country once the user selects it', async () => {
+    await render(<ControlledTelInput defaultCountry="FR" />)
+    await getInput().click()
+    await userEvent.keyboard('{ControlOrMeta>}a{/ControlOrMeta}+1')
+    await selectCountry('US')
+    await typeText('2042345678')
+
+    await expect
+      .element(getFlagButton())
+      .toHaveAccessibleName(/United States selected$/u)
+  })
+
+  it('should keep the default country of a value that is only its calling code', async () => {
+    await render(<ControlledTelInput value="+1" defaultCountry="CA" />)
+    await typeText('2133734253')
+
+    await expect
+      .element(getFlagButton())
+      .toHaveAccessibleName(/Canada selected$/u)
+  })
+
+  it('should keep the selected country when the parent stores the national number', async () => {
+    await render(<NationalTelInput />)
+    await selectCountry('CA')
+
+    await expect
+      .element(getFlagButton())
+      .toHaveAccessibleName(/Canada selected$/u)
+  })
+
+  it('should guess a country that the filters accept', async () => {
+    await render(<ControlledTelInput onlyCountries={['CA', 'FR']} />)
+    await typeText('+1 2')
+
+    await expect
+      .element(getFlagButton())
+      .toHaveAccessibleName(/Canada selected$/u)
   })
 
   it('should keep the default country with forceCallingCode', async () => {

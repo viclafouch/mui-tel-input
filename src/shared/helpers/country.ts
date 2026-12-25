@@ -1,4 +1,5 @@
 import { getCountryCallingCode } from 'libphonenumber-js'
+import metadata from 'libphonenumber-js/metadata.min'
 import {
   CONTINENTS,
   type MuiTelInputContinent
@@ -22,14 +23,10 @@ export function getCallingCodeWithPlus(isoCode: MuiTelInputCountry): string {
   return `+${getCountryCallingCode(isoCode)}`
 }
 
-export function matchIsSharedCallingCode(
-  countryA: MuiTelInputCountry,
-  countryB: MuiTelInputCountry
-): boolean {
-  return (
-    countryA !== countryB &&
-    getCountryCallingCode(countryA) === getCountryCallingCode(countryB)
-  )
+export function getCountriesOfCallingCode(
+  callingCode: string
+): readonly MuiTelInputCountry[] {
+  return metadata.country_calling_codes[callingCode] ?? []
 }
 
 export function getValidCountry(
@@ -58,6 +55,18 @@ export function matchIsCountryAccepted(
   )
 }
 
+export function matchIsCountryListed(
+  isoCode: MuiTelInputCountry,
+  { onlyCountries, excludedCountries, continents }: CountryFilters
+): boolean {
+  return matchIsCountryAccepted(
+    isoCode,
+    onlyCountries?.length
+      ? { onlyCountries }
+      : { excludedCountries, continents }
+  )
+}
+
 function sortByName(
   countries: readonly MuiTelInputCountry[],
   displayNames: Intl.DisplayNames
@@ -79,24 +88,16 @@ function sortByName(
 export function filterCountries(
   countries: readonly MuiTelInputCountry[],
   displayNames: Intl.DisplayNames,
-  {
-    onlyCountries,
-    excludedCountries,
-    continents,
-    preferredCountries = []
-  }: FilterCountriesOptions
+  { preferredCountries = [], ...filters }: FilterCountriesOptions
 ): MuiTelInputCountry[] {
-  const filters = onlyCountries?.length
-    ? { onlyCountries }
-    : { excludedCountries, continents }
-  const matchIsAccepted = (isoCode: MuiTelInputCountry) => {
-    return matchIsCountryAccepted(isoCode, filters)
+  const matchIsListed = (isoCode: MuiTelInputCountry) => {
+    return matchIsCountryListed(isoCode, filters)
   }
 
   return [
     ...new Set([
-      ...preferredCountries.filter(matchIsAccepted),
-      ...sortByName(countries.filter(matchIsAccepted), displayNames)
+      ...preferredCountries.filter(matchIsListed),
+      ...sortByName(countries.filter(matchIsListed), displayNames)
     ])
   ]
 }

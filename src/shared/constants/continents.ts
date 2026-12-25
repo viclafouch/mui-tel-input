@@ -201,6 +201,7 @@ export const CONTINENTS: Continents = {
     'WS'
   ],
   AF: [
+    'AC',
     'AO',
     'BF',
     'BI',
@@ -250,6 +251,7 @@ export const CONTINENTS: Continents = {
     'SS',
     'ST',
     'SZ',
+    'TA',
     'TD',
     'TG',
     'TN',
