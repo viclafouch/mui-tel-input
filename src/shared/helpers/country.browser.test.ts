@@ -36,6 +36,14 @@ describe('helpers/country', () => {
       ).toHaveLength(EU_AND_SA_COUNTRIES_COUNT - EXCLUDED_COUNTRIES_COUNT)
     })
 
+    it('should list every country of the world with every continent', () => {
+      expect(
+        filterCountries(ISO_CODES, COUNTRIES_DISPLAY_NAME, {
+          continents: ['AF', 'AS', 'EU', 'NA', 'OC', 'SA']
+        })
+      ).toHaveLength(ISO_CODES.length)
+    })
+
     it('should only contain onlyCountries even with continents filled', () => {
       expect(
         filterCountries(COUNTRIES, COUNTRIES_DISPLAY_NAME, {

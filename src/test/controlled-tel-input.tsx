@@ -40,3 +40,36 @@ export const UnformattedTelInput = () => {
     />
   )
 }
+
+type DigitsTelInputProps = Pick<MuiTelInputProps, 'onChange'>
+
+export const DigitsTelInput = ({ onChange }: DigitsTelInputProps) => {
+  const [value, setValue] = React.useState('')
+
+  return (
+    <MuiTelInput
+      label="Phone"
+      defaultCountry="FR"
+      value={value}
+      onChange={(newValue, info) => {
+        setValue(newValue.replaceAll(/\D/gu, ''))
+        onChange?.(newValue, info)
+      }}
+    />
+  )
+}
+
+export const NationalTelInput = () => {
+  const [value, setValue] = React.useState('')
+
+  return (
+    <MuiTelInput
+      label="Phone"
+      defaultCountry="US"
+      value={value}
+      onChange={(_value, info) => {
+        setValue(info.nationalNumber ?? '')
+      }}
+    />
+  )
+}

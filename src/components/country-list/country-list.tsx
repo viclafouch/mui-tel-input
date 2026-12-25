@@ -66,7 +66,10 @@ export const CountryList = ({
   } = useAutocomplete<Country>({
     open: true,
     options: countries,
-    value: selectedCountry,
+    value: selectedCountry && { ...selectedCountry },
+    isOptionEqualToValue: (option, country) => {
+      return option.isoCode === country.isoCode
+    },
     inputValue: search,
     autoHighlight: true,
     getOptionLabel: ({ name }) => {

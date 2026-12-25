@@ -66,7 +66,7 @@ export function usePhone({
     setPreviousValue(value)
     setHistory((currentHistory) => {
       const { present } = currentHistory
-      const newState = getStateOfValue(value, present.isoCode, options)
+      const newState = getStateOfValue(value, present, options)
 
       return matchIsSameState(newState, present)
         ? currentHistory
@@ -170,6 +170,8 @@ export function usePhone({
         pushEntry(history, getStateOfCountry(isoCode, state, options)),
         'country'
       )
+    } else if (state.isCountryGuessed) {
+      setHistory(replacePresent(history, { ...state, isCountryGuessed: false }))
     }
   }
 
