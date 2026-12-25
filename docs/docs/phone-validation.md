@@ -1,6 +1,6 @@
 ---
 description: Validate a phone number with matchIsValidTel, in the browser or on the server.
-sidebar_position: 2
+sidebar_position: 8
 ---
 
 # Phone validation

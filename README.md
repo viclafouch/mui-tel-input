@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://viclafouch.github.io/mui-tel-input/img/logo.svg" width="80" alt="" />
+  <img src="https://viclafouch.github.io/mui-tel-input/img/logo.svg" height="80" alt="" />
   <h1>MUI tel input</h1>
   <p>A phone number input for <a href="https://mui.com/">MUI</a></p>
   <img src="https://github.com/viclafouch/mui-tel-input/blob/main/mui-tel-input.gif" width="100%" alt="The phone number input in use" />

@@ -8,23 +8,27 @@
   text-align: center;
   position: relative;
   overflow: hidden;
-  color: rgb(178, 186, 194);
+  color: #525860;
   flex: 1;
+}
+
+[data-theme='dark'] .heroBanner {
+  color: rgb(178, 186, 194);
 }
 
 .heroBanner h1 {
   margin-top: 20px;
 }
 
-.subtitle {
-  max-width: 800px;
-  margin-inline: auto;
-}
-
 @media screen and (max-width: 996px) {
   .heroBanner {
     padding: 2rem;
   }
+}
+
+.demo {
+  max-width: 480px;
+  margin-inline: auto;
 }
 
 .buttons {
