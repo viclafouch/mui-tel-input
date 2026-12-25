@@ -8,7 +8,6 @@ export default defineConfig({
   plugins: [react({ compiler: { reportDiagnostics: true } })],
   resolve: { tsconfigPaths: true },
   test: {
-    include: ['src/**/*.browser.test.{ts,tsx}'],
     setupFiles: ['./vitest.setup.ts'],
     maxWorkers: 2,
     testTimeout: 5000,
@@ -19,16 +18,30 @@ export default defineConfig({
       requireAssertions: true,
       poll: { timeout: ASSERTION_TIMEOUT_MS }
     },
-    browser: {
-      enabled: true,
-      headless: true,
-      dependencySourcemaps: false,
-      provider: playwright({
-        launchOptions: {
-          args: ['--host-resolver-rules=MAP flagcdn.com ~NOTFOUND']
+    projects: [
+      {
+        test: {
+          name: 'browser',
+          include: ['src/**/*.browser.test.{ts,tsx}'],
+          browser: {
+            enabled: true,
+            headless: true,
+            dependencySourcemaps: false,
+            provider: playwright({
+              launchOptions: {
+                args: ['--host-resolver-rules=MAP flagcdn.com ~NOTFOUND']
+              }
+            }),
+            instances: [{ browser: 'chromium' }]
+          }
         }
-      }),
-      instances: [{ browser: 'chromium' }]
-    }
+      },
+      {
+        test: {
+          name: 'server',
+          include: ['src/**/*.server.test.tsx']
+        }
+      }
+    ]
   }
 })
