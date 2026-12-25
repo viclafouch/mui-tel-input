@@ -9,6 +9,7 @@
     "swizzle": "docusaurus swizzle",
     "deploy": "pnpm -w exec tsdown && docusaurus deploy",
     "clear": "docusaurus clear",
+    "check:agents": "afdocs check --format scorecard",
     "serve": "docusaurus serve",
     "write-translations": "docusaurus write-translations",
     "write-heading-ids": "docusaurus write-heading-ids",
@@ -31,6 +32,8 @@
   "devDependencies": {
     "@docusaurus/module-type-aliases": "^3.10.2",
     "@viclafouch/tsconfig": "^1.1.0",
+    "afdocs": "^0.24.0",
+    "docusaurus-plugin-llms": "^0.7.0",
     "tsrs": "^7.1.0"
   },
   "browserslist": {

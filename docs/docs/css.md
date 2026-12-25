@@ -1,4 +1,5 @@
 ---
+description: Style MuiTelInput and replace its parts with slots, slotProps, classes and the MUI theme.
 sidebar_position: 6
 ---
 

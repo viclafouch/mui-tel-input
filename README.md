@@ -22,4 +22,4 @@ const MyComponent = () => {
 }
 ```
 
-[Documentation](https://viclafouch.github.io/mui-tel-input/) · [Releases](https://github.com/viclafouch/mui-tel-input/releases) · [MIT License](https://github.com/viclafouch/mui-tel-input/blob/main/LICENSE)
+[Documentation](https://viclafouch.github.io/mui-tel-input/) · [llms.txt](https://viclafouch.github.io/mui-tel-input/llms.txt) · [Releases](https://github.com/viclafouch/mui-tel-input/releases) · [MIT License](https://github.com/viclafouch/mui-tel-input/blob/main/LICENSE)
