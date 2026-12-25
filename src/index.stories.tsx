@@ -3,7 +3,7 @@ import { action } from 'storybook/actions'
 import { styled } from '@mui/material/styles'
 import { createSvgIcon } from '@mui/material/SvgIcon'
 import preview from '@storybook-config/preview'
-import { classes, MuiTelInput, type MuiTelInputProps } from './index'
+import { MuiTelInput, type MuiTelInputProps, telInputClasses } from './index'
 
 const meta = preview.meta({
   title: 'MuiTelInput',
@@ -31,7 +31,7 @@ const ControlledTelInput = (props: ControlledTelInputProps) => {
 }
 
 const GrayscaleTelInput = styled(ControlledTelInput)({
-  [`& .${classes.flagImg}`]: {
+  [`& .${telInputClasses.flag}`]: {
     filter: 'grayscale(100%)'
   }
 })
@@ -50,7 +50,7 @@ export const ForceCallingCode = meta.story({
         defaultCountry="FR"
         preferredCountries={['FR', 'BE']}
         focusOnSelectCountry
-        dropdownIcon={<ArrowDropDownIcon fontSize="small" />}
+        slots={{ dropdownIcon: ArrowDropDownIcon }}
       />
     )
   }

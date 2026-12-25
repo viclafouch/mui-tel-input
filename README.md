@@ -42,34 +42,62 @@ const MyComponent = () => {
 }
 ```
 
-## Next.js integration
+## Next.js and TanStack Start
 
-The components carry `'use client'`: import them from a Server Component or a Client Component, with nothing to configure.
+The components render on the server and carry `'use client'`: import them from a Server Component or a Client Component, with nothing to transpile.
+
+In the App Router, MUI needs [its cache provider](https://mui.com/material-ui/integrations/nextjs/) in the root layout. Without it, React reports a hydration error, for any MUI component.
 
 ## [Documentation](https://viclafouch.github.io/mui-tel-input/)
 
 ## Migrate from v11 to v12
 
+### Renamed
+
+The component now follows the conventions of MUI: see [Customization](https://viclafouch.github.io/mui-tel-input/docs/css/).
+
+| Before | Now |
+| --- | --- |
+| `getFlagElement` | `slots.flag`, or `slotProps.flag` to change the image |
+| `unknownFlagElement` | `slots.flag`, with a `countryCode` that is `null` |
+| `FlagIconButtonProps` | `slotProps.flagButton` |
+| `MenuProps` | `slotProps.popover`: the list is no longer a `Menu` |
+| exports `classes`, `textFieldClass` | `telInputClasses` |
+| export `getNumberType` | `info.numberType`, or `parsePhoneNumber(value).getType()` |
+| type `MuiTelInputFlagElement` | `MuiTelInputFlagProps` |
+| `value={undefined}` to empty the field | `value=""`: without a `value`, the component keeps its own |
+| `data-testid="FR"`, `data-testid="option-FR"` | the role and the name: `getByRole('option', { name: /^France/ })` |
+| `.MuiTelInput-TextField` | `.MuiTelInput-root` |
+| `.MuiTelInput-IconButton` | `.MuiTelInput-flagButton` |
+| `.MuiTelInput-Flag`, `.MuiTelInput-FlagImg` | `.MuiTelInput-flag`, the image itself |
+| `.MuiTelInput-ListItemIcon-flag` | removed: `.MuiTelInput-option .MuiTelInput-flag` |
+| `.MuiTelInput-Menu` | `.MuiTelInput-popover` |
+| `.MuiTelInput-MenuItem` | `.MuiTelInput-option` |
+| `.MuiTelInput-ListItemText-country` | `.MuiTelInput-optionName` |
+| `.MuiTelInput-Typography-calling-code` | `.MuiTelInput-optionCallingCode` |
+
+### Changed
+
 - MUI 9 and React 19 are required. With MUI 7 or React 18, stay on v11.
+- The button is named "Select a country, France selected", and the list is a dialog with a search field.
+- New props: `formatValue`, `withExtension`, `disableSearch`, `noOptionsText`, `defaultValue`.
+- Without a `value`, the component keeps its own. Start a controlled value at `''`, never at `undefined`.
+- `MuiTelInputInfo` is a type, no longer an interface.
+- With `forceCallingCode`, the form receives the whole number, no longer the text without its calling code.
+- The code is compiled by the [React Compiler](https://react.dev/reference/react-compiler/compiling-libraries).
 - The supported browsers are [those of MUI 9](https://mui.com/material-ui/getting-started/supported-platforms/): Chrome 117, Edge 121, Firefox 121 and Safari 17.
-- The components carry `'use client'`: `transpilePackages` is no longer needed in Next.js.
-- `slotProps` also takes functions, and your handlers run beside those of the component instead of replacing them.
-- The theme customizes the component through `components.MuiTelInput`: `defaultProps`, `styleOverrides` and `variants`.
+- `transpilePackages` is no longer needed in Next.js.
 - The list of countries has a search field, by name, by country code or by calling code. Remove it with [`disableSearch`](https://viclafouch.github.io/mui-tel-input/docs/api-reference/#disablesearch).
-- `MenuProps` becomes [`PopoverProps`](https://viclafouch.github.io/mui-tel-input/docs/api-reference/#popoverprops): the list is no longer a MUI `Menu`. The class names do not change, but the elements that carry them do: an option is a plain `li`, not a `MenuItem`. `aria-haspopup` is now `dialog`.
 - `onCopy` runs before the copy, which drops the spaces of the number, instead of replacing it. Call `event.preventDefault()` in it to copy something else.
 - The caret stays in place when you edit the middle of the number, and Ctrl+Z restores the previous numbers.
 - A pasted international number replaces the current one. A second `+` no longer cuts the number.
 - `countryCode` is always the displayed country, in `onBlur` and after a change of `defaultCountry` too.
 - `preferredCountries` no longer shows a country that `onlyCountries` or `continents` refuses. An empty `onlyCountries` no longer refuses every country.
-- `getNumberType` is no longer exported: `libphonenumber-js` deprecated it. Use `info.numberType`, or `parsePhoneNumber(value).getType()`.
 - `MuiTelInputInfo` has a new key, `extension`, and `reason` can be `'extension'`.
-- New props: [`formatValue`](https://viclafouch.github.io/mui-tel-input/docs/api-reference/#formatvalue), [`withExtension`](https://viclafouch.github.io/mui-tel-input/docs/api-reference/#withextension), [`dropdownIcon`](https://viclafouch.github.io/mui-tel-input/docs/api-reference/#dropdownicon).
 - `autoComplete` defaults to `tel`.
 - The published file is now `dist/index.js`. An import of `mui-tel-input` stays the same. An import of `mui-tel-input/dist/mui-tel-input.es.js` must become `mui-tel-input`.
 - `package.json` has no `main` field anymore, only `exports`. A tool that does not read `exports`, such as webpack 4, no longer finds the package.
 - `libphonenumber-js` is no longer copied into the published file. Your package manager installs it, and your app shares one copy of it.
-- The published file is no longer minified: the bundler of your app does it.
 
 ## Changelog
 

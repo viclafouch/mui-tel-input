@@ -1,4 +1,5 @@
 import { defineConfig } from 'tsdown'
+import react from '@vitejs/plugin-react'
 
 const MUI_9_BROWSERS = [
   'chrome117',
@@ -10,6 +11,12 @@ const MUI_9_BROWSERS = [
 
 export default defineConfig({
   entry: 'src/index.ts',
+  plugins: [
+    react({
+      compiler: { target: '19', reportDiagnostics: true },
+      exclude: [/node_modules/u, /\.d\.ts$/u]
+    })
+  ],
   platform: 'neutral',
   tsconfig: 'tsconfig.build.json',
   target: MUI_9_BROWSERS,

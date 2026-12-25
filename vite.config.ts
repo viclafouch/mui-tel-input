@@ -5,7 +5,7 @@ import { playwright } from '@vitest/browser-playwright'
 const ASSERTION_TIMEOUT_MS = 2000
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react({ compiler: { reportDiagnostics: true } })],
   resolve: { tsconfigPaths: true },
   test: {
     include: ['src/**/*.browser.test.{ts,tsx}'],

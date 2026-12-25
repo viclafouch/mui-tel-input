@@ -1,4 +1,5 @@
 import React from 'react'
+import { useControlled } from '@mui/material/utils'
 import type { MuiTelInputCountry } from '@shared/constants/countries'
 import { CARET_AT_END, getCaret } from '@shared/helpers/caret'
 import { getCallingCodeWithPlus } from '@shared/helpers/country'
@@ -29,22 +30,31 @@ import type {
   MuiTelInputReason
 } from '@shared/types/mui-tel-input'
 import { useCaret } from './use-caret'
+import { useFormReset } from './use-form-reset'
 import { useHistoryEvents } from './use-history-events'
 
 type UsePhoneParams = {
-  value: string
+  value: string | undefined
+  defaultValue: string
   onChange: MuiTelInputProps['onChange']
   inputRef: React.RefObject<HTMLInputElement | null>
   options: PhoneOptions
 }
 
 export function usePhone({
-  value,
+  value: valueFromProps,
+  defaultValue,
   onChange,
   inputRef,
   options
 }: UsePhoneParams) {
   const { defaultCountry, forceCallingCode } = options
+  const [value, setValue] = useControlled({
+    controlled: valueFromProps,
+    default: defaultValue,
+    name: 'MuiTelInput',
+    state: 'value'
+  })
   const [history, setHistory] = React.useState(() => {
     return createHistory(getStateOfValue(value, null, options))
   })
@@ -70,6 +80,7 @@ export function usePhone({
   ) => {
     const newValue = getValueOfState(newHistory.present)
     setPreviousValue(newValue)
+    setValue(newValue)
     setHistory(newHistory)
     onChange?.(newValue, getInfoOfState(newHistory.present, reason))
   }
@@ -81,6 +92,14 @@ export function usePhone({
         createHistory(getStateOfValue('', null, options)),
         'country'
       )
+    }
+  })
+
+  useFormReset(inputRef, () => {
+    if (valueFromProps === undefined) {
+      setPreviousValue(defaultValue)
+      setValue(defaultValue)
+      setHistory(createHistory(getStateOfValue(defaultValue, null, options)))
     }
   })
 
@@ -155,8 +174,9 @@ export function usePhone({
   }
 
   return {
+    value: getValueOfState(state),
     displayedValue,
-    isoCode: state.isoCode,
+    countryCode: state.isoCode,
     extension: state.extension,
     getInfo: (reason: MuiTelInputReason) => {
       return getInfoOfState(state, reason)

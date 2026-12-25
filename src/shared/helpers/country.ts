@@ -14,7 +14,7 @@ export type CountryFilters = {
   continents?: readonly MuiTelInputContinent[]
 }
 
-type FilterCountriesOptions = CountryFilters & {
+export type FilterCountriesOptions = CountryFilters & {
   preferredCountries?: readonly MuiTelInputCountry[]
 }
 

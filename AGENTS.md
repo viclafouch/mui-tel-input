@@ -22,6 +22,8 @@ Phone number input component for MUI (Material UI), published on NPM as `mui-tel
 
 - `tsdown.config.ts` builds the library. `vite.config.ts` serves only Vitest and Storybook.
 - The build targets the browsers of MUI 9. It keeps one file per module, so that `'use client'` stays on the components alone.
+- The React Compiler compiles the build and the tests. The build fails when it skips a component: fix the component, with no ref read during render.
+- The public API follows MUI: `slots`, `slotProps`, `classes`, `ownerState`, and `useThemeProps`. No `XxxProps` prop, no `renderXxx`.
 - `playwright` is pinned: the image of the `unit` job in `ci.yml` carries the same version.
 - `tsdown` writes the `exports` field of `package.json`: change the config, not the field.
 - `typescript` stays in `devDependencies` for the Storybook props table alone, until it reads the types through `tsrs` ([storybookjs/storybook#38388](https://github.com/storybookjs/storybook/pull/38388)).

@@ -1,5 +1,7 @@
 import { page, userEvent } from 'vitest/browser'
+import { telInputClasses } from '@shared/constants/classes'
 import type { MuiTelInputCountry } from '@shared/constants/countries'
+import { getDisplayNames } from '@shared/helpers/intl'
 
 export function getInput() {
   return page.getByRole('textbox', { name: 'Phone', includeHidden: true })
@@ -16,7 +18,7 @@ export function getInputElement() {
 }
 
 export function getFlagButton() {
-  return page.getByRole('button', { name: /Open flags menu$/u })
+  return page.getByRole('button', { name: /^Select a country/u })
 }
 
 export function getSearchField() {
@@ -24,7 +26,9 @@ export function getSearchField() {
 }
 
 export function getOption(isoCode: MuiTelInputCountry) {
-  return page.getByTestId(`option-${isoCode}`)
+  const name = getDisplayNames().of(isoCode)
+
+  return page.getByRole('option', { name: new RegExp(`^${name} [+]`, 'u') })
 }
 
 export function getOptionNames() {
@@ -32,8 +36,7 @@ export function getOptionNames() {
     .getByRole('option')
     .elements()
     .map((option) => {
-      return option.querySelector('.MuiTelInput-ListItemText-country')
-        ?.textContent
+      return option.querySelector(`.${telInputClasses.optionName}`)?.textContent
     })
 }
 

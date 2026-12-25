@@ -1,24 +1,44 @@
 import React from 'react'
 import InputAdornment from '@mui/material/InputAdornment'
-import type { InputBaseProps } from '@mui/material/InputBase'
-import { extensionFieldClass } from '@shared/constants/classes'
+import { telInputClasses } from '@shared/constants/classes'
+import { joinClassNames, resolveSlotProps } from '@shared/helpers/slots'
+import type { MuiTelInputOwnerState } from '@shared/types/mui-tel-input'
 import { ExtensionFieldStyled } from './extension-field.styled'
 
-type ExtensionFieldProps = InputBaseProps
+type ExtensionFieldProps = {
+  ownerState: MuiTelInputOwnerState
+  value: string
+  onChange: (event: React.ChangeEvent<HTMLInputElement>) => void
+}
 
 export const ExtensionField = ({
-  className,
-  inputProps,
-  ...restInputBaseProps
+  ownerState,
+  value,
+  onChange
 }: ExtensionFieldProps) => {
+  const { classes, disabled, slotProps } = ownerState
+  const {
+    'aria-label': ariaLabel = 'Extension',
+    inputProps,
+    ...restFieldProps
+  } = resolveSlotProps(slotProps?.extensionField, ownerState) ?? {}
+
   return (
     <InputAdornment position="end" sx={{ flexShrink: 0 }}>
       <ExtensionFieldStyled
         placeholder="ext."
-        {...restInputBaseProps}
-        className={`${extensionFieldClass} ${className || ''}`}
+        {...restFieldProps}
+        ownerState={ownerState}
+        disabled={disabled || restFieldProps.disabled}
+        className={joinClassNames(
+          telInputClasses.extensionField,
+          classes?.extensionField,
+          restFieldProps.className
+        )}
+        value={value}
+        onChange={onChange}
         inputProps={{
-          'aria-label': 'Extension',
+          'aria-label': ariaLabel,
           inputMode: 'numeric',
           autoComplete: 'tel-extension',
           ...inputProps

@@ -111,7 +111,9 @@ describe('components/MuiTelInput picker', () => {
 
   it('should give the focus back to the button after Escape', async () => {
     const handleClose = vi.fn(() => {})
-    await render(<ControlledTelInput PopoverProps={{ onClose: handleClose }} />)
+    await render(
+      <ControlledTelInput slotProps={{ popover: { onClose: handleClose } }} />
+    )
     await getFlagButton().click()
     await userEvent.keyboard('{Escape}')
 
@@ -152,19 +154,55 @@ describe('components/MuiTelInput picker', () => {
     expect(picker.right).toBeGreaterThanOrEqual(flag.left)
   })
 
-  it('should show the flags and the icon of the consumer', async () => {
+  it('should replace the flag, the icon and the texts with the slots', async () => {
     await render(
       <ControlledTelInput
         defaultCountry="FR"
-        dropdownIcon={<span>▾</span>}
-        getFlagElement={(isoCode, { countryName, isSelected }) => {
-          return (
-            <span>{`${isoCode} ${countryName} ${String(isSelected)}`}</span>
-          )
+        slots={{
+          flag: ({ countryCode, countryName, isSelected }) => {
+            return (
+              <span>{`${countryCode} ${countryName} ${String(isSelected)}`}</span>
+            )
+          },
+          dropdownIcon: () => {
+            return <span>▾</span>
+          }
+        }}
+        slotProps={{
+          flagButton: ({ countryCode }) => {
+            return { 'aria-label': `Pays (${countryCode})` }
+          },
+          searchField: { placeholder: 'Rechercher' },
+          listbox: { 'aria-label': 'Pays' }
+        }}
+      />
+    )
+    const button = page.getByRole('button', { name: 'Pays (FR)' })
+
+    await expect.element(button).toHaveTextContent('FR France true▾')
+
+    await button.click()
+
+    await expect.element(getSearchField()).toHaveAccessibleName('Rechercher')
+    await expect
+      .element(page.getByRole('listbox', { name: 'Pays' }))
+      .toBeVisible()
+  })
+
+  it('should use the images of another service', async () => {
+    await render(
+      <ControlledTelInput
+        defaultCountry="FR"
+        slotProps={{
+          flag: ({ countryCode }) => {
+            return { src: `/flags/${countryCode}.svg`, alt: 'Flag' }
+          }
         }}
       />
     )
 
-    await expect.element(getFlagButton()).toHaveTextContent('FR France true▾')
+    await expect
+      .element(page.getByAltText('Flag'))
+      .toHaveAttribute('src', '/flags/FR.svg')
   })
 })

@@ -5,7 +5,7 @@ import type { MuiTelInputProps } from '@shared/types/mui-tel-input'
 type ControlledTelInputProps = MuiTelInputProps
 
 export const ControlledTelInput = ({
-  value: initialValue,
+  value: initialValue = '',
   onChange,
   ...restProps
 }: ControlledTelInputProps) => {

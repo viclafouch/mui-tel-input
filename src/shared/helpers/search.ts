@@ -1,4 +1,6 @@
-import type { MuiTelInputCountry } from '@shared/constants/countries'
+import { getCountryCallingCode } from 'libphonenumber-js'
+import { ISO_CODES, type MuiTelInputCountry } from '@shared/constants/countries'
+import { filterCountries, type FilterCountriesOptions } from './country'
 
 export type CountryOption = {
   isoCode: MuiTelInputCountry
@@ -54,4 +56,17 @@ export function searchCountries(
     .map(({ option }) => {
       return option
     })
+}
+
+export function getCountryOptions(
+  displayNames: Intl.DisplayNames,
+  options: FilterCountriesOptions
+): CountryOption[] {
+  return filterCountries(ISO_CODES, displayNames, options).map((isoCode) => {
+    return {
+      isoCode,
+      name: displayNames.of(isoCode) ?? isoCode,
+      callingCode: getCountryCallingCode(isoCode)
+    }
+  })
 }

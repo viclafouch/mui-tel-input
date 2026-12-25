@@ -1,12 +1,7 @@
 import type React from 'react'
 import InputBase, { type InputBaseProps } from '@mui/material/InputBase'
 import { styled } from '@mui/material/styles'
-import {
-  callingCodeClass,
-  flagContainerClass,
-  listItemTextCountryClass,
-  menuItemClass
-} from '@shared/constants/classes'
+import { telInputClasses } from '@shared/constants/classes'
 
 export const Container: React.ComponentType<React.ComponentProps<'div'>> =
   styled('div')({
@@ -49,7 +44,7 @@ export const List: React.ComponentType<React.ComponentProps<'ul'>> = styled(
       display: 'none'
     },
 
-    [`& .${menuItemClass}`]: {
+    [`& .${telInputClasses.option}`]: {
       ...theme.typography.body1,
       display: 'flex',
       alignItems: 'center',
@@ -61,17 +56,15 @@ export const List: React.ComponentType<React.ComponentProps<'ul'>> = styled(
       containIntrinsicBlockSize: 'auto 36px',
       WebkitTapHighlightColor: 'transparent',
 
-      [`& .${flagContainerClass}`]: {
-        display: 'flex',
-        flexShrink: 0,
-        minWidth: 26
+      [`& .${telInputClasses.flag}`]: {
+        flexShrink: 0
       },
 
-      [`& .${listItemTextCountryClass}`]: {
+      [`& .${telInputClasses.optionName}`]: {
         flexGrow: 1
       },
 
-      [`& .${callingCodeClass}`]: {
+      [`& .${telInputClasses.optionCallingCode}`]: {
         ...theme.typography.body2,
         color: palette.text.secondary
       },

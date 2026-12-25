@@ -3,9 +3,13 @@ import { paperClasses } from '@mui/material/Paper'
 import Popover, { type PopoverProps } from '@mui/material/Popover'
 import { styled } from '@mui/material/styles'
 
-export const PopoverStyled: React.ComponentType<PopoverProps> = styled(
+type PopoverStyledProps = PopoverProps & {
+  ownerState: object
+}
+
+export const PopoverStyled: React.ComponentType<PopoverStyledProps> = styled(
   Popover,
-  { name: 'MuiTelInput', slot: 'Popover' }
+  { name: 'MuiTelInput', slot: 'popover' }
 )({
   [`& > .${paperClasses.root}`]: {
     width: 320,

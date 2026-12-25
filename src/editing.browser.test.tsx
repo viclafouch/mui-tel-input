@@ -150,7 +150,9 @@ describe('components/MuiTelInput clipboard', () => {
     await pasteText('+358 40 123456')
 
     expect(getCaretContext()).toBe('40 123456|')
-    await expect.element(getFlagButton()).toHaveAccessibleName(/^Finland/u)
+    await expect
+      .element(getFlagButton())
+      .toHaveAccessibleName(/Finland selected$/u)
   })
 
   it('should put the caret at the end of a number pasted in the middle', async () => {
@@ -271,7 +273,7 @@ describe('components/MuiTelInput history', () => {
 
     await expect
       .element(getFlagButton())
-      .toHaveAccessibleName(/^United States/u)
+      .toHaveAccessibleName(/United States selected$/u)
   })
 
   it('should forget the undone values after a new input', async () => {

@@ -18,6 +18,19 @@ This article discusses the API and props of **MuiTelInput**. Props are defined w
 <MuiTelInput value="+12133734253" />
 ```
 
+## `defaultValue`
+
+- Type: `string`
+- Default: `''`
+
+The first value of a component that keeps its own value, without [`value`](#value).
+
+```tsx
+<MuiTelInput name="phone" defaultValue={'+33 6'} />
+```
+
+The form receives the whole number, with its calling code and its extension.
+
 ## `onChange`
 
 - Type: `(value: string, info: MuiTelInputInfo) => void`
@@ -244,22 +257,6 @@ Store the whole value, not `info.numberValue`, which has no extension. The [`val
 <MuiTelInput withExtension defaultCountry="US" />
 ```
 
-## `ExtensionFieldProps`
-
-- Type: [InputBaseProps](https://mui.com/material-ui/api/input-base/)
-- Default: `undefined`
-
-Props of the field of the [extension](#withextension).
-
-### Example
-
-```tsx
-<MuiTelInput
-  withExtension
-  ExtensionFieldProps={{ placeholder: 'poste', inputProps: { 'aria-label': 'Poste' } }}
-/>
-```
-
 ## `disableSearch`
 
 - Type: `boolean`
@@ -271,19 +268,6 @@ Hides the search field of the list of countries. The arrow keys still move in th
 
 ```tsx
 <MuiTelInput disableSearch onlyCountries={['FR', 'BE']} />
-```
-
-## `SearchFieldProps`
-
-- Type: [InputBaseProps](https://mui.com/material-ui/api/input-base/)
-- Default: `undefined`
-
-Props of the search field. Its placeholder is also its accessible name.
-
-### Example
-
-```tsx
-<MuiTelInput SearchFieldProps={{ placeholder: 'Rechercher un pays' }} />
 ```
 
 ## `noOptionsText`
@@ -299,123 +283,6 @@ What to display when no country matches the search.
 <MuiTelInput noOptionsText="Aucun pays trouvé" />
 ```
 
-## `PopoverProps`
+## `slots`, `slotProps`, `classes`
 
-- Type: [PopoverProps](https://mui.com/material-ui/api/popover/)
-- Default: `undefined`
-
-Props for the MUI [Popover](https://mui.com/material-ui/api/popover/) that holds the list of countries (except `anchorEl`, `open`, `children` and `keepMounted`, which are managed internally).
-
-### Example
-
-```tsx
-<MuiTelInput PopoverProps={{ disableScrollLock: true }} />
-```
-
-## `dropdownIcon`
-
-- Type: `React.ReactNode`
-- Default: `undefined`
-
-An icon next to the flag, to show that it opens a list. It turns when the list is open.
-
-### Example
-
-```tsx
-import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
-
-<MuiTelInput dropdownIcon={<ArrowDropDownIcon fontSize="small" />} />
-```
-
-## `getFlagElement`
-
-- Type: `GetFlagElement`
-- Default: `(isoCode, { imgProps, countryName, isSelected }) => <img {...imgProps} />`
-
-By default, the flag icons are loaded from https://flagcdn.com.
-But, with this prop, you can customize the `img` element, or use another CDN, or use SVG, etc..
-
-`getFlagElement` empower you to use your own flag library, CDN, SVGs, etc. For those who desire offline functionality, it's possible as you can pass your own SVG components (no internet connection required).
-
-You could also customize the CSS of the `img` element.
-
-### Example
-
-```tsx
-import React from 'react'
-import FlagFR from 'my-svg/fr/flag'
-import FlagBE from 'my-svg/be/flag'
-import { MuiTelInput, MuiTelInputCountry } from 'mui-tel-input'
-
-const flags: Partial<Record<MuiTelInputCountry, React.ElementType>> = {
-  FR: FlagFR,
-  BE: FlagBE
-}
-
-export const MyComponent = () => {
-  const [phone, setPhone] = React.useState('')
-
-  const handleChange = (newPhone: string) => {
-    setPhone(newPhone)
-  }
-
-  return (
-    <MuiTelInput
-      onlyCountries={['FR', 'BE']}
-      value={phone}
-      {/* You could also use another CDN, use 'styled-component', or whatever you want...
-      isSelected is for the `button` that contains the selected country flag, maybe you want to add border for example... */}
-      getFlagElement={(isoCode, { imgProps, countryName, isSelected }) => {
-        const Component = flags[isoCode]
-        return <Component aria-label={countryName} />
-      }}
-      onChange={handleChange}
-    />
-  )
-}
-```
-
-## `FlagIconButtonProps`
-
-- Type: `Partial<IconButtonProps>`
-- Default: `undefined`
-
-This prop let you to customize the `IconButton` component of the flag.
-
-### Example
-
-```tsx
-<MuiTelInput FlagIconButtonProps={{ 'aria-label': 'Ouvrir la liste des pays' }} />
-```
-
-## `unknownFlagElement`
-
-- Type: `React.ReactNode`
-- Default: `<img src="data:image/svg+xml.." loading="lazy" width={26} alt="" />`
-
-This prop let you to customize the `unknown flag`, changed the `width` or `height`, use CDN or SVG component, etc..
-
-### Example
-
-```tsx
-import React from 'react'
-import { MuiTelInput } from 'mui-tel-input'
-import unknownFlag from 'path/to/what/u/want'
-
-const MyComponent = () => {
-  const [phone, setPhone] = React.useState('')
-
-  const handleChange = (newPhone: string) => {
-    setPhone(newPhone)
-  }
-
-  return (
-    <MuiTelInput
-       value={phone}
-       onChange={handleChange}
-       {/* Could be SVG, another CDN, etc... */}
-       unknownFlagElement={<img src={unknownFlag} width={26} alt="unknown" />}
-    />
-  )
-}
-```
+See [Customization](/docs/css/).

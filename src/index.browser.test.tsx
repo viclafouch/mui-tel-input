@@ -6,7 +6,8 @@ import { createTheme, ThemeProvider } from '@mui/material/styles'
 import {
   MuiTelInput,
   type MuiTelInputInfo,
-  type MuiTelInputProps
+  type MuiTelInputProps,
+  telInputClasses
 } from './index'
 import { ControlledTelInput } from './test/controlled-tel-input'
 import {
@@ -110,7 +111,9 @@ describe('components/MuiTelInput value', () => {
     )
 
     await expect.element(getInput()).toHaveValue('+33 873 2')
-    await expect.element(getFlagButton()).toHaveAccessibleName(/^France/u)
+    await expect
+      .element(getFlagButton())
+      .toHaveAccessibleName(/France selected$/u)
     expect(handleChange).not.toHaveBeenCalled()
   })
 
@@ -157,7 +160,7 @@ describe('components/MuiTelInput value', () => {
       await expect.element(getInput()).toHaveValue('+33626')
       await expect
         .element(getFlagButton())
-        .toHaveAccessibleName('Open flags menu')
+        .toHaveAccessibleName('Select a country')
       expect(handleChange).toHaveBeenLastCalledWith(
         '+33626',
         expect.objectContaining({ countryCode: null, nationalNumber: null })
@@ -170,7 +173,9 @@ describe('components/MuiTelInput value', () => {
     await typeText('{Backspace}2')
 
     await expect.element(getInput()).toHaveValue('+32')
-    await expect.element(getFlagButton()).toHaveAccessibleName(/^Belgium/u)
+    await expect
+      .element(getFlagButton())
+      .toHaveAccessibleName(/Belgium selected$/u)
   })
 })
 
@@ -238,7 +243,9 @@ describe('components/MuiTelInput shared calling codes', () => {
     await typeText('2133734253')
 
     await expect.element(getInput()).toHaveValue('+1 213 373 4253')
-    await expect.element(getFlagButton()).toHaveAccessibleName(/^Canada/u)
+    await expect
+      .element(getFlagButton())
+      .toHaveAccessibleName(/Canada selected$/u)
     expect(handleChange).toHaveBeenLastCalledWith(
       '+1 213 373 4253',
       expect.objectContaining({ countryCode: 'CA' })
@@ -249,7 +256,58 @@ describe('components/MuiTelInput shared calling codes', () => {
     await render(<ControlledTelInput defaultCountry="GP" forceCallingCode />)
     await typeText('690123456')
 
-    await expect.element(getFlagButton()).toHaveAccessibleName(/^Guadeloupe/u)
+    await expect
+      .element(getFlagButton())
+      .toHaveAccessibleName(/Guadeloupe selected$/u)
+  })
+})
+
+describe('components/MuiTelInput in a form', () => {
+  it.each([
+    { defaultValue: '+33 6 2', expected: '+33 6 26' },
+    {
+      defaultValue: '+33 6 2',
+      forceCallingCode: true,
+      defaultCountry: 'FR',
+      expected: '+33 6 26'
+    },
+    {
+      defaultValue: '+33 6 2 ext. 42',
+      withExtension: true,
+      expected: '+33 6 26 ext. 42'
+    }
+  ] satisfies (MuiTelInputProps & { expected: string })[])(
+    'should keep its own value and send $expected',
+    async ({ expected, ...props }) => {
+      await render(
+        <form>
+          <MuiTelInput label="Phone" name="phone" {...props} />
+        </form>
+      )
+      await typeText('6')
+      const [form] = document.forms
+
+      expect(new FormData(form).get('phone')).toBe(expected)
+
+      form?.reset()
+
+      await expect
+        .poll(() => {
+          return new FormData(form).get('phone')
+        })
+        .toBe(props.defaultValue)
+    }
+  )
+
+  it('should send nothing for an empty field with forceCallingCode', async () => {
+    await render(
+      <form>
+        <MuiTelInput name="phone" forceCallingCode defaultCountry="FR" />
+      </form>
+    )
+    const [form] = document.forms
+
+    expect(new FormData(form).get('phone')).toBe('')
   })
 })
 
@@ -363,7 +421,10 @@ describe('components/MuiTelInput events and integration', () => {
     await render(<ControlledTelInput defaultCountry="FR" disableDropdown />)
 
     expect(page.getByRole('button').elements()).toHaveLength(0)
-    await expect.element(page.getByTestId('FR')).toBeInTheDocument()
+    expect(document.querySelector(`.${telInputClasses.flag}`)).toHaveAttribute(
+      'src',
+      'https://flagcdn.com/w40/fr.webp'
+    )
   })
 
   it('should read its default props from the theme', async () => {

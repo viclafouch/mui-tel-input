@@ -5,24 +5,23 @@ import ReactDOM from 'react-dom'
 import { CountryPicker } from '@components/country-picker/country-picker'
 import { ExtensionField } from '@components/extension-field/extension-field'
 import { FlagButton } from '@components/flag-button/flag-button'
+import { HiddenInput } from '@components/hidden-input/hidden-input'
 import InputAdornment from '@mui/material/InputAdornment'
 import { inputBaseClasses } from '@mui/material/InputBase'
 import { useThemeProps } from '@mui/material/styles'
 import { mergeSlotProps, useForkRef } from '@mui/material/utils'
-import { textFieldClass } from '@shared/constants/classes'
+import { telInputClasses } from '@shared/constants/classes'
+import type { MuiTelInputCountry } from '@shared/constants/countries'
 import { copyWithoutSpaces } from '@shared/helpers/copy'
 import { getValidCountry } from '@shared/helpers/country'
-import {
-  defaultUnknownFlagElement,
-  getDefaultFlagElement
-} from '@shared/helpers/flag'
 import { getDisplayNames } from '@shared/helpers/intl'
 import { prependEndAdornment } from '@shared/helpers/slot-props'
+import { joinClassNames } from '@shared/helpers/slots'
 import { useInputEvents } from '@shared/hooks/use-input-events'
 import { useMismatchProps } from '@shared/hooks/use-mismatch-props'
 import { usePhone } from '@shared/hooks/use-phone'
 import type {
-  MuiTelInputCountry,
+  MuiTelInputOwnerState,
   MuiTelInputProps
 } from '@shared/types/mui-tel-input'
 import { Root } from './mui-tel-input.styled'
@@ -31,6 +30,8 @@ export const MuiTelInput = (inProps: MuiTelInputProps) => {
   const props = useThemeProps({ props: inProps, name: 'MuiTelInput' })
   const {
     value,
+    defaultValue = '',
+    name,
     onChange,
     onBlur,
     onFocus,
@@ -41,24 +42,19 @@ export const MuiTelInput = (inProps: MuiTelInputProps) => {
     onlyCountries,
     excludedCountries,
     continents,
-    preferredCountries,
+    preferredCountries: _preferredCountries,
     langOfCountryName,
     disableFormatting = false,
     formatValue,
     disableDropdown = false,
     focusOnSelectCountry = false,
-    disableSearch,
-    SearchFieldProps,
-    noOptionsText,
-    dropdownIcon,
-    getFlagElement = getDefaultFlagElement,
-    unknownFlagElement = defaultUnknownFlagElement,
-    FlagIconButtonProps,
-    PopoverProps,
+    disabled = false,
+    disableSearch = false,
+    noOptionsText: _noOptionsText,
     withExtension = false,
-    ExtensionFieldProps,
-    disabled,
+    classes,
     className,
+    slots,
     slotProps,
     inputRef: inputRefFromProps,
     ...restTextFieldProps
@@ -67,14 +63,13 @@ export const MuiTelInput = (inProps: MuiTelInputProps) => {
   const handleInputRef = useForkRef(inputRef, inputRefFromProps)
   const pickerId = React.useId()
   const [anchorEl, setAnchorEl] = React.useState<Element | null>(null)
-  const displayNames = React.useMemo(() => {
-    return getDisplayNames(langOfCountryName)
-  }, [langOfCountryName])
+  const displayNames = getDisplayNames(langOfCountryName)
 
   useMismatchProps(props)
 
   const phone = usePhone({
-    value: value ?? '',
+    value,
+    defaultValue,
     onChange,
     inputRef,
     options: {
@@ -98,15 +93,28 @@ export const MuiTelInput = (inProps: MuiTelInputProps) => {
       onBlur?.(event, phone.getInfo('blur'))
     }
   })
+  const ownerState: MuiTelInputOwnerState = {
+    ...props,
+    countryCode: phone.countryCode,
+    forceCallingCode,
+    disabled,
+    disableDropdown,
+    disableFormatting,
+    disableSearch,
+    focusOnSelectCountry,
+    withExtension,
+    isOpen: anchorEl !== null
+  }
+  const isValueSplit = forceCallingCode || withExtension
 
   const closePicker = () => {
     setAnchorEl(null)
   }
 
-  const handleSelectCountry = (isoCode: MuiTelInputCountry) => {
+  const handleSelectCountry = (countryCode: MuiTelInputCountry) => {
     ReactDOM.flushSync(() => {
       closePicker()
-      phone.selectCountry(isoCode)
+      phone.selectCountry(countryCode)
     })
 
     if (focusOnSelectCountry) {
@@ -114,33 +122,27 @@ export const MuiTelInput = (inProps: MuiTelInputProps) => {
     }
   }
 
-  const inputSlotProps = withExtension
-    ? prependEndAdornment(
-        slotProps?.input,
-        <ExtensionField
-          disabled={disabled}
-          {...ExtensionFieldProps}
-          value={phone.extension}
-          onChange={phone.handleExtensionChange}
-        />
-      )
-    : slotProps?.input
-
   return (
     <>
       <Root
-        type="tel"
         autoComplete="tel"
         {...restTextFieldProps}
-        ownerState={props}
+        type="tel"
         disabled={disabled}
+        name={isValueSplit ? undefined : name}
+        ownerState={ownerState}
         value={phone.displayedValue}
         inputRef={handleInputRef}
-        className={`${textFieldClass} ${className || ''}`}
+        className={joinClassNames(
+          telInputClasses.root,
+          classes?.root,
+          className
+        )}
         onChange={phone.handleInputChange}
         onDoubleClick={handleDoubleClick}
         onFocus={handleFocus}
         onBlur={handleBlur}
+        slots={slots}
         slotProps={{
           ...slotProps,
           htmlInput: mergeSlotProps(slotProps?.htmlInput, {
@@ -149,50 +151,47 @@ export const MuiTelInput = (inProps: MuiTelInputProps) => {
               copyWithoutSpaces(event)
             }
           }),
-          input: mergeSlotProps(inputSlotProps, {
-            startAdornment: (
-              <InputAdornment position="start" sx={{ flexShrink: 0 }}>
-                <FlagButton
-                  disabled={disabled}
-                  {...FlagIconButtonProps}
-                  isoCode={phone.isoCode}
-                  displayNames={displayNames}
-                  forceCallingCode={forceCallingCode}
-                  isPickerOpen={Boolean(anchorEl)}
-                  pickerId={pickerId}
-                  disableDropdown={disableDropdown}
-                  dropdownIcon={dropdownIcon}
-                  getFlagElement={getFlagElement}
-                  unknownFlagElement={unknownFlagElement}
-                  onClick={(event) => {
-                    FlagIconButtonProps?.onClick?.(event)
-                    setAnchorEl(
-                      event.currentTarget.closest(`.${inputBaseClasses.root}`)
-                    )
-                  }}
-                />
-              </InputAdornment>
-            )
-          })
+          input: mergeSlotProps(
+            withExtension
+              ? prependEndAdornment(
+                  slotProps?.input,
+                  <ExtensionField
+                    ownerState={ownerState}
+                    value={phone.extension}
+                    onChange={phone.handleExtensionChange}
+                  />
+                )
+              : slotProps?.input,
+            {
+              startAdornment: (
+                <InputAdornment position="start" sx={{ flexShrink: 0 }}>
+                  <FlagButton
+                    ownerState={ownerState}
+                    displayNames={displayNames}
+                    pickerId={pickerId}
+                    onOpen={(button) => {
+                      setAnchorEl(button.closest(`.${inputBaseClasses.root}`))
+                    }}
+                  />
+                </InputAdornment>
+              )
+            }
+          )
         }}
+      />
+      <HiddenInput
+        name={isValueSplit ? name : undefined}
+        value={phone.displayedValue === '' ? '' : phone.value}
+        disabled={disabled}
       />
       {!disableDropdown ? (
         <CountryPicker
           id={pickerId}
+          ownerState={ownerState}
+          displayNames={displayNames}
           anchorEl={anchorEl}
           onClose={closePicker}
-          PopoverProps={PopoverProps}
-          isoCode={phone.isoCode}
-          displayNames={displayNames}
           onSelectCountry={handleSelectCountry}
-          getFlagElement={getFlagElement}
-          onlyCountries={onlyCountries}
-          excludedCountries={excludedCountries}
-          continents={continents}
-          preferredCountries={preferredCountries}
-          disableSearch={disableSearch}
-          SearchFieldProps={SearchFieldProps}
-          noOptionsText={noOptionsText}
         />
       ) : null}
     </>

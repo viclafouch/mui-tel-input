@@ -1,79 +1,60 @@
 import React from 'react'
-import { getCountryCallingCode } from 'libphonenumber-js'
 import { CountryOption } from '@components/country-option/country-option'
 import useAutocomplete from '@mui/material/useAutocomplete'
 import { useForkRef } from '@mui/material/utils'
-import { searchFieldClass } from '@shared/constants/classes'
-import { ISO_CODES, type MuiTelInputCountry } from '@shared/constants/countries'
-import { filterCountries } from '@shared/helpers/country'
+import { telInputClasses } from '@shared/constants/classes'
+import type { MuiTelInputCountry } from '@shared/constants/countries'
 import {
   type CountryOption as Country,
+  getCountryOptions,
   searchCountries
 } from '@shared/helpers/search'
-import type {
-  GetFlagElement,
-  MuiTelInputProps
-} from '@shared/types/mui-tel-input'
+import { joinClassNames, resolveSlotProps } from '@shared/helpers/slots'
+import type { MuiTelInputOwnerState } from '@shared/types/mui-tel-input'
 import { Container, List, NoOptions, SearchField } from './country-list.styled'
 
-export type CountryListProps = Pick<
-  MuiTelInputProps,
-  | 'continents'
-  | 'disableSearch'
-  | 'excludedCountries'
-  | 'noOptionsText'
-  | 'onlyCountries'
-  | 'preferredCountries'
-  | 'SearchFieldProps'
-> & {
-  isoCode: MuiTelInputCountry | null
+type CountryListProps = {
+  ownerState: MuiTelInputOwnerState
   displayNames: Intl.DisplayNames
-  onSelectCountry: (isoCode: MuiTelInputCountry) => void
+  onSelectCountry: (countryCode: MuiTelInputCountry) => void
   onClose: () => void
   onEscape: (event: React.SyntheticEvent) => void
-  getFlagElement: GetFlagElement
 }
 
 export const CountryList = ({
-  isoCode,
+  ownerState,
   displayNames,
   onSelectCountry,
   onClose,
-  onEscape,
-  getFlagElement,
-  onlyCountries,
-  excludedCountries,
-  continents,
-  preferredCountries,
-  disableSearch = false,
-  noOptionsText = 'No country found',
-  SearchFieldProps
+  onEscape
 }: CountryListProps) => {
+  const {
+    countryCode,
+    onlyCountries,
+    excludedCountries,
+    continents,
+    preferredCountries,
+    disableSearch,
+    noOptionsText = 'No country found',
+    classes,
+    slotProps
+  } = ownerState
+  const {
+    placeholder = 'Search a country',
+    'aria-label': searchLabel = placeholder,
+    ...searchFieldProps
+  } = resolveSlotProps(slotProps?.searchField, ownerState) ?? {}
+  const consumerListboxProps = resolveSlotProps(slotProps?.listbox, ownerState)
   const [search, setSearch] = React.useState('')
-
-  const countries = React.useMemo(() => {
-    return filterCountries(ISO_CODES, displayNames, {
-      onlyCountries,
-      excludedCountries,
-      continents,
-      preferredCountries
-    }).map((optionIsoCode): Country => {
-      return {
-        isoCode: optionIsoCode,
-        name: displayNames.of(optionIsoCode) ?? optionIsoCode,
-        callingCode: getCountryCallingCode(optionIsoCode)
-      }
-    })
-  }, [
-    displayNames,
+  const countries = getCountryOptions(displayNames, {
     onlyCountries,
     excludedCountries,
     continents,
     preferredCountries
-  ])
+  })
   const selectedCountry =
     countries.find((country) => {
-      return country.isoCode === isoCode
+      return country.isoCode === countryCode
     }) ?? null
 
   const {
@@ -121,7 +102,7 @@ export const CountryList = ({
   const handleInputRef = useForkRef(
     autocompleteInputRef,
     searchInputRef,
-    SearchFieldProps?.inputRef
+    searchFieldProps.inputRef
   )
 
   React.useLayoutEffect(() => {
@@ -131,21 +112,38 @@ export const CountryList = ({
   return (
     <Container {...getRootProps()}>
       <SearchField
-        placeholder="Search a country"
+        placeholder={placeholder}
         type="search"
         fullWidth
-        {...SearchFieldProps}
+        {...searchFieldProps}
         data-hidden={disableSearch}
         readOnly={disableSearch}
-        className={`${searchFieldClass} ${SearchFieldProps?.className || ''}`}
+        className={joinClassNames(
+          telInputClasses.searchField,
+          classes?.searchField,
+          searchFieldProps.className
+        )}
         inputRef={handleInputRef}
         inputProps={{
-          'aria-label': SearchFieldProps?.placeholder ?? 'Search a country',
-          ...SearchFieldProps?.inputProps,
+          'aria-label': searchLabel,
+          ...searchFieldProps.inputProps,
           ...restInputProps
         }}
       />
-      <List {...listboxProps} aria-label="Countries">
+      <List
+        aria-label="Countries"
+        {...consumerListboxProps}
+        {...listboxProps}
+        onMouseDown={(event) => {
+          consumerListboxProps?.onMouseDown?.(event)
+          listboxProps.onMouseDown?.(event)
+        }}
+        className={joinClassNames(
+          telInputClasses.listbox,
+          classes?.listbox,
+          consumerListboxProps?.className
+        )}
+      >
         {groupedOptions.map((country, index) => {
           const { key, ...optionProps } = getOptionProps({
             option: country,
@@ -156,13 +154,18 @@ export const CountryList = ({
             <CountryOption
               key={key}
               {...optionProps}
+              ownerState={ownerState}
               country={country}
-              getFlagElement={getFlagElement}
             />
           )
         })}
       </List>
-      <NoOptions>
+      <NoOptions
+        className={joinClassNames(
+          telInputClasses.noOptions,
+          classes?.noOptions
+        )}
+      >
         {groupedOptions.length === 0 ? noOptionsText : null}
       </NoOptions>
     </Container>
