@@ -50,3 +50,13 @@ h1 {
 [data-theme='dark'] .footer--dark {
   --ifm-footer-background-color: #081a2e;
 }
+
+/* Out of sight, but kept in the page: `display: none` hides it from the converters of the agents. */
+.for-ai-agents {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

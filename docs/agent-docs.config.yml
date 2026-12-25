@@ -1,0 +1,11 @@
+url: http://localhost:3000/mui-tel-input/
+options:
+  canonicalOrigin: https://viclafouch.github.io
+  # A page missing from llms.txt fails the check.
+  coveragePassThreshold: 100
+  coverageWarnThreshold: 100
+# What the host answers, not the build.
+skipChecks:
+  - cache-header-hygiene
+  - content-negotiation
+  - http-status-codes

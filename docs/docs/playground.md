@@ -1,3 +1,7 @@
+---
+description: Try MuiTelInput live in a CodeSandbox.
+---
+
 # Playground
 
 Need to play around with **MuiTelInput** in a live environment before deciding if it's the right fit? No problem.

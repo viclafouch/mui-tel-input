@@ -1,6 +1,9 @@
 import { themes } from 'prism-react-renderer'
 import type { Options } from '@docusaurus/preset-classic'
 import type { Config } from '@docusaurus/types'
+import { llms } from './plugins/llms'
+
+const htmlThatSimpleParsersCanRead = { swcHtmlMinimizer: false }
 
 export default {
   title: 'MUI tel input',
@@ -8,7 +11,7 @@ export default {
     'A phone number input designed for the React library MUI built with libphonenumber-js',
   url: 'https://viclafouch.github.io',
   baseUrl: '/mui-tel-input/',
-  future: { v4: true },
+  future: { v4: true, faster: htmlThatSimpleParsersCanRead },
   favicon: 'img/favicon.ico',
   organizationName: 'viclafouch',
   projectName: 'mui-tel-input',
@@ -19,10 +22,13 @@ export default {
     locales: ['en']
   },
 
+  plugins: [llms],
+
   presets: [
     [
       'classic',
       {
+        blog: false,
         theme: {
           customCss: './src/css/custom.css'
         },

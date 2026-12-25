@@ -1,4 +1,5 @@
 ---
+description: Every prop of MuiTelInput, with its type, its default and an example.
 sidebar_position: 3
 ---
 
@@ -136,7 +137,7 @@ Autofocus the input when the user selects a country in the list.
 - Type: `MuiTelInputCountry[]`
 - Default: `undefined`
 
-[Country codes](/docs/country-codes) to be included in the list of countries.
+[Country codes](./country-codes.md) to be included in the list of countries.
 
 ### Example
 
@@ -149,7 +150,7 @@ Autofocus the input when the user selects a country in the list.
 - Type: `MuiTelInputCountry[]`
 - Default: `undefined`
 
-[Country codes](/docs/country-codes) to be excluded of the list of countries.
+[Country codes](./country-codes.md) to be excluded of the list of countries.
 
 ### Example
 
@@ -162,7 +163,7 @@ Autofocus the input when the user selects a country in the list.
 - Type: `MuiTelInputCountry[]`
 - Default: `undefined`
 
-[Country codes](/docs/country-codes) to be highlighted to the top of the list of countries.
+[Country codes](./country-codes.md) to be highlighted to the top of the list of countries.
 
 ### Example
 
@@ -175,7 +176,7 @@ Autofocus the input when the user selects a country in the list.
 - Type: `MuiTelInputContinent[]`
 - Default: `undefined`
 
-[Continent codes](/docs/continent-codes) to include a group of countries.
+[Continent codes](./continent-codes.md) to include a group of countries.
 
 ### Example
 
@@ -287,4 +288,4 @@ What to display when no country matches the search.
 
 ## `slots`, `slotProps`, `classes`
 
-See [Customization](/docs/css/).
+See [Customization](./css.md).

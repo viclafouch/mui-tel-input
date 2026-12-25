@@ -1,4 +1,5 @@
 ---
+description: Use MuiTelInput with its types, in a complete example.
 sidebar_position: 5
 ---
 

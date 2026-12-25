@@ -17,7 +17,7 @@ const HomepageHeader = () => {
   }
 
   return (
-    <header className={clsx('hero hero--primary', styles.heroBanner)}>
+    <main className={clsx('hero hero--primary', styles.heroBanner)}>
       <div className="container">
         <DocusaurusImageUrl width={100} height={100} />
         <h1 className="hero__title">{siteConfig.title}</h1>
@@ -35,7 +35,11 @@ const HomepageHeader = () => {
           </Link>
           .
         </p>
-        <MuiTelInput value={phoneValue} onChange={handleChange} />
+        <MuiTelInput
+          value={phoneValue}
+          onChange={handleChange}
+          slotProps={{ htmlInput: { 'aria-label': 'Phone number' } }}
+        />
         <div className={styles.buttons}>
           <Link
             className="button button--secondary button--lg"
@@ -45,7 +49,7 @@ const HomepageHeader = () => {
           </Link>
         </div>
       </div>
-    </header>
+    </main>
   )
 }
 

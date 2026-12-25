@@ -1,7 +1,11 @@
 {
   "extends": "@viclafouch/tsconfig/vite.json",
   "compilerOptions": {
-    "types": ["@docusaurus/module-type-aliases", "@docusaurus/theme-classic"],
+    "types": [
+      "node",
+      "@docusaurus/module-type-aliases",
+      "@docusaurus/theme-classic"
+    ],
     "paths": {
       "@site/*": ["./*"],
       "mui-tel-input": ["../src/index.ts"],
@@ -9,5 +13,5 @@
       "@components/*": ["../src/components/*"]
     }
   },
-  "include": ["src", "*.ts"]
+  "include": ["plugins", "src", "*.ts"]
 }

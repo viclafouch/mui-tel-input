@@ -75,3 +75,19 @@ jobs:
           cache: true
           save-cache: ${{ github.ref == 'refs/heads/main' }}
       - run: pnpm exec tsdown
+
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/setup@v3
+        with:
+          cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
+      - run: pnpm --dir docs run build
+      - name: Read the site the way an AI agent does
+        run: |
+          pnpm --dir docs run serve --no-open &
+          curl --silent --show-error --output /dev/null --retry 20 --retry-delay 1 --retry-connrefused http://localhost:3000/mui-tel-input/
+          pnpm --dir docs run check:agents

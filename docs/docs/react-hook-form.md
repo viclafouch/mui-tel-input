@@ -1,3 +1,7 @@
+---
+description: Use MuiTelInput in a form of React Hook Form, with validation.
+---
+
 # React Hook Form
 
 `MuiTelInput` in a form of [React Hook Form](https://react-hook-form.com/):
