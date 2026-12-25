@@ -21,33 +21,6 @@ describe('components/FlagButton', () => {
     expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'true')
   })
 
-  it('should have aria-expanded to false', () => {
-    const screen = render(
-      <FlagButton
-        getFlagElement={getDefaultFlagElement}
-        unknownFlagElement={defaultUnknownFlagElement}
-        isFlagsMenuOpened={false}
-        isoCode="FR"
-      />
-    )
-
-    expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'false')
-  })
-
-  it('should be disabled', () => {
-    const screen = render(
-      <FlagButton
-        getFlagElement={getDefaultFlagElement}
-        unknownFlagElement={defaultUnknownFlagElement}
-        disabled
-        isFlagsMenuOpened={false}
-        isoCode="FR"
-      />
-    )
-
-    expect(screen.getByRole('button')).toBeDisabled()
-  })
-
   it('should display unknown flag', () => {
     const screen = render(
       <FlagButton

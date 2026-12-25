@@ -25,6 +25,7 @@ jobs:
       - uses: pnpm/setup@v3
         with:
           cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
       - run: pnpm run lint
       - run: pnpm run format:check
       - run: pnpm run fallow
@@ -46,6 +47,7 @@ jobs:
       - uses: pnpm/setup@v3
         with:
           cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
       - run: pnpm run typecheck
 
   unit:
@@ -56,6 +58,7 @@ jobs:
       - uses: pnpm/setup@v3
         with:
           cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
       - run: pnpm run test
 
   build:
@@ -66,4 +69,5 @@ jobs:
       - uses: pnpm/setup@v3
         with:
           cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
       - run: pnpm exec tsdown

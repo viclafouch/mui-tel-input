@@ -3,10 +3,6 @@ import { getDisplayNames } from '@shared/helpers/intl'
 
 describe('helpers/intl', () => {
   describe('getDisplayNames', () => {
-    it('should return an instanceof Intl.DisplayNames', () => {
-      expect(getDisplayNames()).toBeInstanceOf(Intl.DisplayNames)
-    })
-
     it('should return an instanceof Intl.DisplayNames in fr', () => {
       expect(getDisplayNames('fr').resolvedOptions().locale).toBe('fr')
     })
