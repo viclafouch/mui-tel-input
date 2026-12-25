@@ -2,18 +2,18 @@
   display: flex;
 }
 
-.MuiTelInput-TextField input {
+.MuiTelInput-root input {
   color: var(--ifm-color-black);
 }
 
-[data-theme='dark'] .MuiTelInput-TextField input {
+[data-theme='dark'] .MuiTelInput-root input {
   color: var(--ifm-color-white);
 }
 
-.MuiTelInput-TextField fieldset {
+.MuiTelInput-root fieldset {
   border-color: var(--ifm-color-black) !important;
 }
 
-[data-theme='dark'] .MuiTelInput-TextField fieldset {
+[data-theme='dark'] .MuiTelInput-root fieldset {
   border-color: var(--ifm-color-white) !important;
 }
