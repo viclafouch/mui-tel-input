@@ -432,9 +432,13 @@ describe('components/MuiTelInput events and integration', () => {
       MuiButton: {},
       MuiTelInput: {
         defaultProps: { defaultCountry: 'BE' },
-        variants: [
-          { props: { defaultCountry: 'BE' }, style: { opacity: '0.5' } }
-        ]
+        styleOverrides: {
+          root: {
+            variants: [
+              { props: { defaultCountry: 'BE' }, style: { opacity: '0.5' } }
+            ]
+          }
+        }
       }
     }
     const theme = createTheme({ components })

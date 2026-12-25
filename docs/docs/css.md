@@ -117,10 +117,12 @@ const theme = createTheme({
     MuiTelInput: {
       defaultProps: { defaultCountry: 'FR', preferredCountries: ['FR', 'BE'] },
       styleOverrides: {
-        root: { maxWidth: 400 },
+        root: {
+          maxWidth: 400,
+          variants: [{ props: { forceCallingCode: true }, style: { minWidth: 300 } }]
+        },
         popover: { marginBlockStart: 8 }
-      },
-      variants: [{ props: { forceCallingCode: true }, style: { minWidth: 300 } }]
+      }
     }
   }
 })
@@ -129,7 +131,7 @@ const theme = createTheme({
 In TypeScript, declare the component once in your app, as [MUI does for a custom component](https://mui.com/material-ui/customization/creating-themed-components/#typescript):
 
 ```ts
-import type { ComponentsOverrides, ComponentsVariants, Theme } from '@mui/material/styles'
+import type { ComponentsOverrides, Theme } from '@mui/material/styles'
 import type { MuiTelInputProps } from 'mui-tel-input'
 
 declare module '@mui/material/styles' {
@@ -145,7 +147,6 @@ declare module '@mui/material/styles' {
     MuiTelInput?: {
       defaultProps?: ComponentsPropsList['MuiTelInput']
       styleOverrides?: ComponentsOverrides<Omit<Theme, 'components'>>['MuiTelInput']
-      variants?: ComponentsVariants['MuiTelInput']
     }
   }
 }
