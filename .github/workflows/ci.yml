@@ -55,7 +55,7 @@ jobs:
     timeout-minutes: 10
     # The tag is the playwright version of package.json: the image holds its browser.
     container:
-      image: mcr.microsoft.com/playwright:v1.64.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
       options: --user 1001
     steps:
       - uses: actions/checkout@v7
