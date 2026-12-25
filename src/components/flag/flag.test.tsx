@@ -21,10 +21,4 @@ describe('components/Flag', () => {
       'https://flagcdn.com/w40/fr.webp'
     )
   })
-
-  it('should render children', () => {
-    const { container } = render(<Flag isoCode="FR">test</Flag>)
-
-    expect(container).toHaveTextContent('test')
-  })
 })

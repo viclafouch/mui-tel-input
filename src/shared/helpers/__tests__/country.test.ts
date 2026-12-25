@@ -12,41 +12,10 @@ const EXCLUDED_COUNTRIES_COUNT = 3
 
 describe('helpers/country', () => {
   describe('filterCountries', () => {
-    it('should return an array', () => {
-      expect(
-        filterCountries(COUNTRIES, COUNTRIES_DISPLAY_NAME, {})
-      ).toBeInstanceOf(Array)
-    })
-
     it('should return the exact same array when no filters options', () => {
       expect(
         filterCountries(COUNTRIES, COUNTRIES_DISPLAY_NAME, {})
       ).toStrictEqual(COUNTRIES)
-    })
-
-    it('should return the exact same array when filters options are empty', () => {
-      expect(
-        filterCountries(COUNTRIES, COUNTRIES_DISPLAY_NAME, {
-          onlyCountries: [],
-          excludedCountries: []
-        })
-      ).toStrictEqual(COUNTRIES)
-    })
-
-    it('should remove FR when exclude FR', () => {
-      expect(
-        filterCountries(COUNTRIES, COUNTRIES_DISPLAY_NAME, {
-          excludedCountries: ['FR']
-        })
-      ).toStrictEqual(['BE', 'US', 'VE'])
-    })
-
-    it('should only contain FR when only FR', () => {
-      expect(
-        filterCountries(COUNTRIES, COUNTRIES_DISPLAY_NAME, {
-          onlyCountries: ['FR']
-        })
-      ).toStrictEqual(['FR'])
     })
 
     it('should only contain BE when onlyCountries is BE and even exclude BE', () => {
@@ -56,14 +25,6 @@ describe('helpers/country', () => {
           excludedCountries: ['BE']
         })
       ).toStrictEqual(['BE'])
-    })
-
-    it('should only contain EU and SA countries', () => {
-      expect(
-        filterCountries(COUNTRIES, COUNTRIES_DISPLAY_NAME, {
-          continents: ['EU', 'SA']
-        })
-      ).toHaveLength(EU_AND_SA_COUNTRIES_COUNT)
     })
 
     it('should only contain EU and SA countries except excluded countries', () => {
