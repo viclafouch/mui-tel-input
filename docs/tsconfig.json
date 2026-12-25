@@ -3,7 +3,10 @@
   "compilerOptions": {
     "types": ["@docusaurus/module-type-aliases", "@docusaurus/theme-classic"],
     "paths": {
-      "@site/*": ["./*"]
+      "@site/*": ["./*"],
+      "mui-tel-input": ["../src/index.ts"],
+      "@shared/*": ["../src/shared/*"],
+      "@components/*": ["../src/components/*"]
     }
   },
   "include": ["src", "*.ts"]
