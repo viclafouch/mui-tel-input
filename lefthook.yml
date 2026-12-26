@@ -1,5 +1,6 @@
 output:
   - failure
+  - execution_out
 
 glob_matcher: doublestar
 
@@ -10,7 +11,7 @@ pre-commit:
       run: pnpm run check
 
     - name: audit of the staged change
-      run: pnpm exec fallow audit --staged
+      run: pnpm exec fallow audit --staged --quiet
 
     - name: lockfile matches the manifests
       glob:

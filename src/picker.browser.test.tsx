@@ -1,4 +1,5 @@
 import React from 'react'
+import axe from 'axe-core'
 import { describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { page, userEvent } from 'vitest/browser'
@@ -15,15 +16,41 @@ import {
   selectCountry
 } from './test/utils'
 
+async function getViolations(container: Element) {
+  const results = await axe.run(container, {
+    runOnly: {
+      type: 'tag',
+      values: [
+        'wcag2a',
+        'wcag2aa',
+        'wcag2aaa',
+        'wcag21a',
+        'wcag21aa',
+        'wcag21aaa',
+        'wcag22a',
+        'wcag22aa',
+        'wcag22aaa'
+      ]
+    },
+    rules: { 'color-contrast-enhanced': { enabled: false } }
+  })
+
+  return results.violations
+}
+
+function countAnimations() {
+  return document.getAnimations().length
+}
+
 describe('components/MuiTelInput picker', () => {
   it('should list every country, with the selected one marked', async () => {
     await render(<ControlledTelInput defaultCountry="FR" />)
 
-    expect(page.getByRole('listbox').elements()).toHaveLength(0)
+    expect(page.getByRole('listbox')).toHaveLength(0)
 
     await getFlagButton().click()
 
-    expect(page.getByRole('option').elements()).toHaveLength(ISO_CODES.length)
+    expect(page.getByRole('option')).toHaveLength(ISO_CODES.length)
     await expect
       .element(getOption('FR'))
       .toHaveAttribute('aria-selected', 'true')
@@ -204,5 +231,18 @@ describe('components/MuiTelInput picker', () => {
     await expect
       .element(page.getByAltText('Flag'))
       .toHaveAttribute('src', '/flags/FR.svg')
+  })
+
+  it('should meet accessibility standard WCAG 2.2 AAA, closed and open', async () => {
+    const { container } = await render(
+      <ControlledTelInput defaultCountry="FR" helperText="With its country" />
+    )
+
+    expect(await getViolations(container)).toStrictEqual([])
+
+    await getFlagButton().click()
+
+    await expect.poll(countAnimations).toBe(0)
+    expect(await getViolations(document.body)).toStrictEqual([])
   })
 })

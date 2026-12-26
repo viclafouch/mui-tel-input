@@ -10,6 +10,11 @@ export default {
       items: [
         {
           type: 'link',
+          label: 'MUI chips input',
+          href: 'https://viclafouch.github.io/mui-chips-input/'
+        },
+        {
+          type: 'link',
           label: 'MUI color input',
           href: 'https://viclafouch.github.io/mui-color-input/'
         },
@@ -17,11 +22,6 @@ export default {
           type: 'link',
           label: 'MUI file input',
           href: 'https://viclafouch.github.io/mui-file-input/'
-        },
-        {
-          type: 'link',
-          label: 'MUI chips input',
-          href: 'https://viclafouch.github.io/mui-chips-input/'
         },
         {
           type: 'link',
