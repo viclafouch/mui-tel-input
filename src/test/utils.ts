@@ -49,7 +49,6 @@ export async function pasteText(text: string) {
   const outside = page.getByLabelText('Outside')
   const { selectionStart } = getInputElement()
   await outside.fill(text)
-  await outside.click()
   await userEvent.keyboard('{ControlOrMeta>}a{/ControlOrMeta}')
   await userEvent.copy()
   await getInput().click()

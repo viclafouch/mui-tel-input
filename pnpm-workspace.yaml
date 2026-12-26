@@ -2,6 +2,7 @@ packages:
   - docs
 
 strictPeerDependencies: true
+engineStrict: true
 
 trustPolicy: no-downgrade
 trustPolicyExcludePrune: true
@@ -11,11 +12,17 @@ minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
   - '@viclafouch/*'
 
-allowBuilds:
-  '@swc/core': false
-  core-js: false
-  esbuild: true
-  lefthook: true
+permissions:
+  unused: prune
+  rules:
+    '@swc/core':
+      build: false
+    core-js:
+      build: false
+    esbuild:
+      build: false
+    lefthook:
+      build: true
 
 skills:
   dirs: []

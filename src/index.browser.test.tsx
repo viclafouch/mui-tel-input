@@ -529,7 +529,7 @@ describe('components/MuiTelInput events and integration', () => {
   it('should render no button with disableDropdown', async () => {
     await render(<ControlledTelInput defaultCountry="FR" disableDropdown />)
 
-    expect(page.getByRole('button').elements()).toHaveLength(0)
+    expect(page.getByRole('button')).toHaveLength(0)
     expect(document.querySelector(`.${telInputClasses.flag}`)).toHaveAttribute(
       'src',
       'https://flagcdn.com/w40/fr.webp'

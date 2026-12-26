@@ -15,7 +15,7 @@
     "telephone",
     "typescript"
   ],
-  "homepage": "https://viclafouch.github.io/mui-tel-input",
+  "homepage": "https://viclafouch.github.io/mui-tel-input/",
   "bugs": {
     "url": "https://github.com/viclafouch/mui-tel-input/issues"
   },
@@ -45,7 +45,7 @@
     "format:check": "oxfmt --check",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "fallow": "fallow && fallow dead-code --production --only-rules unused-file,unused-deps,misplaced-deps && fallow security",
+    "fallow": "fallow --skip-analyses health && fallow health --css --complexity && fallow dead-code --production --only-rules unused-file,unused-deps,misplaced-deps && fallow security",
     "test": "vitest run",
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
@@ -71,6 +71,7 @@
     "@vitejs/plugin-react": "^6.4.0",
     "@vitest/browser-playwright": "^5.1.2",
     "@vitest/coverage-v8": "^5.1.2",
+    "axe-core": "^4.14.1",
     "eslint-plugin-storybook": "^11.1.0",
     "fallow": "~4.0.1",
     "lefthook": "^2.3.3",
@@ -112,7 +113,7 @@
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.30.1",
+      "version": "12.31.0",
       "onFail": "download"
     }
   }

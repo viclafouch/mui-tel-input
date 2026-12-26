@@ -13,7 +13,7 @@ export default defineConfig({
   entry: 'src/index.ts',
   plugins: [
     react({
-      compiler: { target: '19', reportDiagnostics: true },
+      compiler: { reportDiagnostics: true },
       exclude: [/node_modules/u, /\.d\.ts$/u]
     })
   ],

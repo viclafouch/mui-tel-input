@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   lint:
@@ -19,27 +19,32 @@ jobs:
     timeout-minutes: 10
     steps:
       # The full history gives fallow audit the base of the change.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
-      - uses: pnpm/setup@v3
+          persist-credentials: false
+      - uses: pnpm/setup@v3.2.0
         with:
           cache: true
           save-cache: ${{ github.ref == 'refs/heads/main' }}
       - run: pnpm run lint
       - run: pnpm run format:check
       - run: pnpm run fallow
+      # A frozen install skips `strictPeerDependencies`.
+      - run: pnpm peers check --lockfile-only
       - name: Audit the change with Fallow
         env:
           BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
-        run: pnpm exec fallow audit --base "$BASE"
+        run: pnpm exec fallow audit --base "$BASE" --fail-on-weakening=test-weakened,threshold-lowered,suppression-added,security-check-removed,trusted-file-edited
 
   typecheck:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/setup@v3
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@v3.2.0
         with:
           cache: true
           save-cache: ${{ github.ref == 'refs/heads/main' }}
@@ -53,8 +58,10 @@ jobs:
       image: mcr.microsoft.com/playwright:v1.66.1-noble
       options: --user 1001
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/setup@v3
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@v3.2.0
         with:
           cache: true
           save-cache: ${{ github.ref == 'refs/heads/main' }}
@@ -64,8 +71,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/setup@v3
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@v3.2.0
         with:
           cache: true
           save-cache: ${{ github.ref == 'refs/heads/main' }}
@@ -75,8 +84,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/setup@v3
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@v3.2.0
         with:
           cache: true
           save-cache: ${{ github.ref == 'refs/heads/main' }}
