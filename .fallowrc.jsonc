@@ -3,11 +3,6 @@
   "extends": "npm:@viclafouch/fallow-config",
   // The callers of a published package live outside this repository.
   "includeEntryExports": false,
-  "overrides": [
-    {
-      // `src/index.ts` publishes the component, but Fallow counts only its test callers.
-      "files": ["src/components/mui-tel-input/mui-tel-input.tsx"],
-      "rules": { "test-only-export": "off" }
-    }
-  ]
+  // Fallow does not see that the entry gives its types to these callers.
+  "testOnlyExports": { "includeTypes": false }
 }
