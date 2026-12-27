@@ -9,7 +9,7 @@
     "swizzle": "docusaurus swizzle",
     "deploy": "pnpm -w exec tsdown && docusaurus deploy",
     "clear": "docusaurus clear",
-    "check:agents": "afdocs check --format scorecard",
+    "check:agents": "afdocs check --format json | jq --exit-status '[.results[] | select(.status | IN(\"pass\", \"skip\") | not)] | if . == [] then \"Every check passes\" else halt_error(1) end'",
     "serve": "docusaurus serve",
     "write-translations": "docusaurus write-translations",
     "write-heading-ids": "docusaurus write-heading-ids",
