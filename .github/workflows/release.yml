@@ -32,7 +32,7 @@ jobs:
   # npm trusts this file and this environment by their names, and holds the version until a maintainer approves it.
   publish:
     needs: release-please
-    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || needs.release-please.outputs.release_created == 'true') }}
+    if: ${{ !cancelled() && (github.ref_type == 'tag' || needs.release-please.outputs.release_created == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: npm
