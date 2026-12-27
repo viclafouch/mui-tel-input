@@ -8,10 +8,10 @@ describe('helpers/valid-phone-number', () => {
     })
 
     it('should return true for a valid phone number', () => {
-      expect(matchIsValidTel('+33626922635')).toBe(true)
+      expect(matchIsValidTel('+33639982635')).toBe(true)
     })
 
-    it.each(['Call +33626922635 now', '+33626922635abc', 'tel:+33626922635'])(
+    it.each(['Call +33639982635 now', '+33639982635abc', 'tel:+33639982635'])(
       'should refuse the text around a number in %s',
       (text) => {
         expect(matchIsValidTel(text)).toBe(false)
@@ -24,7 +24,7 @@ describe('helpers/valid-phone-number', () => {
 
     it('should return false for an excluded country', () => {
       expect(
-        matchIsValidTel('+33626922635', {
+        matchIsValidTel('+33639982635', {
           excludedCountries: ['FR']
         })
       ).toBe(false)
@@ -32,7 +32,7 @@ describe('helpers/valid-phone-number', () => {
 
     it('should return false for a non only country', () => {
       expect(
-        matchIsValidTel('+33626922635', {
+        matchIsValidTel('+33639982635', {
           onlyCountries: ['BE']
         })
       ).toBe(false)
@@ -40,7 +40,7 @@ describe('helpers/valid-phone-number', () => {
 
     it('should return false for a non continent', () => {
       expect(
-        matchIsValidTel('+33626922635', {
+        matchIsValidTel('+33639982635', {
           continents: ['NA']
         })
       ).toBe(false)

@@ -48,9 +48,7 @@
     "fallow": "fallow --skip-analyses health && fallow health --css --complexity --format compact && fallow dead-code --production --only-rules unused-file,unused-deps,misplaced-deps && fallow security",
     "test": "vitest run",
     "test:watch": "vitest",
-    "coverage": "vitest run --coverage",
-    "preversion": "pnpm build",
-    "release": "pnpm version --message 'chore(release): %s'"
+    "coverage": "vitest run --coverage"
   },
   "dependencies": {
     "libphonenumber-js": "^1.13.19"

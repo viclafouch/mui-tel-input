@@ -7,14 +7,14 @@ describe('components/MuiTelInput on the server', () => {
     const html = renderToString(
       <MuiTelInput
         name="phone"
-        defaultValue="+33 626922631"
+        defaultValue="+33 639982631"
         defaultCountry="FR"
         forceCallingCode
         withExtension
       />
     )
 
-    expect(html).toContain('value="6 26 92 26 31"')
-    expect(html).toContain('name="phone" value="+33 6 26 92 26 31"')
+    expect(html).toContain('value="6 39 98 26 31"')
+    expect(html).toContain('name="phone" value="+33 6 39 98 26 31"')
   })
 })
