@@ -11,9 +11,9 @@ export default defineConfig({
     setupFiles: ['./vitest.setup.ts'],
     maxWorkers: 2,
     testTimeout: 5000,
-    silent: 'passed-only',
+    silent: false,
     restoreMocks: true,
-    sequence: { shuffle: { tests: true } },
+    sequence: { shuffle: { files: true, tests: true } },
     expect: {
       requireAssertions: true,
       poll: { timeout: ASSERTION_TIMEOUT_MS }
