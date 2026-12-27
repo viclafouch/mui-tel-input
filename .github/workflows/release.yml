@@ -1,0 +1,49 @@
+name: release
+
+on:
+  push:
+    branches: [main]
+  # Publishes a version that has its tag and never reached npm: run it from that tag.
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+  queue: max
+
+jobs:
+  # Keeps one pull request open with the next version. Its merge tags the commit and writes the GitHub release.
+  release-please:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      sha: ${{ steps.release.outputs.sha }}
+    steps:
+      - uses: googleapis/release-please-action@v5.0.4
+        id: release
+
+  # npm trusts this file and this environment by their names, and holds the version until a maintainer approves it.
+  publish:
+    needs: release-please
+    if: ${{ !cancelled() && (github.ref_type == 'tag' || needs.release-please.outputs.release_created == 'true') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.sha || github.sha }}
+          persist-credentials: false
+      - uses: pnpm/setup@v3.2.0
+      - run: pnpm exec tsdown
+      - run: pnpm stage publish --ignore-scripts

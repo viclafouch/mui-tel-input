@@ -50,7 +50,7 @@ describe('components/MuiTelInput value', () => {
     const handleInfo = vi.fn<(info: MuiTelInputInfo) => void>()
     await render(
       <ControlledTelInput
-        value="0626922631"
+        value="0639982631"
         defaultCountry="FR"
         onBlur={(_event, info) => {
           handleInfo(info)
@@ -61,7 +61,7 @@ describe('components/MuiTelInput value', () => {
     await userEvent.tab()
 
     expect(handleInfo).toHaveBeenCalledWith(
-      expect.objectContaining({ numberValue: '+33626922631' })
+      expect.objectContaining({ numberValue: '+33639982631' })
     )
   })
 
@@ -233,13 +233,13 @@ describe('components/MuiTelInput forceCallingCode', () => {
         onChange={handleChange}
       />
     )
-    await typeText('626922631')
+    await typeText('639982631')
 
-    await expect.element(getInput()).toHaveValue('6 26 92 26 31')
+    await expect.element(getInput()).toHaveValue('6 39 98 26 31')
     await expect.element(page.getByText('+33')).toBeVisible()
     expect(handleChange).toHaveBeenLastCalledWith(
-      '+33 6 26 92 26 31',
-      expect.objectContaining({ numberValue: '+33626922631' })
+      '+33 6 39 98 26 31',
+      expect.objectContaining({ numberValue: '+33639982631' })
     )
   })
 

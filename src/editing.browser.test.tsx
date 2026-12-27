@@ -37,41 +37,41 @@ const EDIT_CASES: EditCase[] = [
     end: '+1 415| 555 5555'
   },
   {
-    value: '+33 6 26 92 26 31',
-    start: '+33 6 2|6 92 26 31',
+    value: '+33 6 39 98 26 31',
+    start: '+33 6 3|9 98 26 31',
     keys: '9',
-    end: '+33 629|6922631'
+    end: '+33 639|9982631'
   },
   {
-    value: '+33 6 26 92 26 31',
-    start: '+33 6 |26 92 26 31',
+    value: '+33 6 39 98 26 31',
+    start: '+33 6 |39 98 26 31',
     keys: '{Backspace}',
-    end: '+33 6| 26 92 26 31'
+    end: '+33 6| 39 98 26 31'
   },
   {
-    value: '+33 6 26 92 26 31',
-    start: '+33 6| 26 92 26 31',
+    value: '+33 6 39 98 26 31',
+    start: '+33 6| 39 98 26 31',
     keys: '{Delete}{Delete}',
-    end: '+33 6 |69 22 63 1'
+    end: '+33 6 |99 82 63 1'
   },
   {
-    value: '+33 6 26 92 26 31',
-    start: '+33| 6 26 92 26 31',
+    value: '+33 6 39 98 26 31',
+    start: '+33| 6 39 98 26 31',
     keys: '{Backspace}2',
-    end: '+32| 626922631'
+    end: '+32| 639982631'
   },
   {
-    value: '+33 6 26 92 26 31',
-    start: '6 2|6 92 26 31',
+    value: '+33 6 39 98 26 31',
+    start: '6 3|9 98 26 31',
     keys: '9',
-    end: '629|6922631',
+    end: '639|9982631',
     props: { forceCallingCode: true, defaultCountry: 'FR' }
   },
   {
-    value: '+33 6 26 92 26 31',
-    start: '+33 6 26| 92 26 31',
+    value: '+33 6 39 98 26 31',
+    start: '+33 6 39| 98 26 31',
     keys: 'a#',
-    end: '+33 6 26| 92 26 31'
+    end: '+33 6 39| 98 26 31'
   },
   {
     value: '+33 6 26',
@@ -103,7 +103,7 @@ describe('components/MuiTelInput clipboard', () => {
     const handleCopy = vi.fn(() => {})
     await render(
       <ControlledTelInput
-        value="+33626922631"
+        value="+33639982631"
         slotProps={{
           htmlInput: () => {
             return { onCopy: handleCopy }
@@ -118,7 +118,7 @@ describe('components/MuiTelInput clipboard', () => {
 
     await expect
       .element(page.getByLabelText('Outside'))
-      .toHaveValue('+33626922631')
+      .toHaveValue('+33639982631')
     expect(handleCopy).toHaveBeenCalledTimes(1)
   })
 
@@ -156,7 +156,7 @@ describe('components/MuiTelInput clipboard', () => {
   })
 
   it('should put the caret at the end of a number pasted in the middle', async () => {
-    await render(<ControlledTelInput value="+33 6 26 92 26 31" />)
+    await render(<ControlledTelInput value="+33 6 39 98 26 31" />)
     moveCaret('+33 6 26'.length)
     await pasteText('+32 87 32')
 
