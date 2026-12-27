@@ -228,14 +228,14 @@ importers:
         specifier: ^19.3.0
         version: 19.3.0(@types/react@19.3.4)
       '@viclafouch/fallow-config':
-        specifier: ^1.1.0
-        version: 1.1.0(fallow@4.0.1)
+        specifier: ^1.2.0
+        version: 1.2.0(fallow@4.0.1)
       '@viclafouch/oxc-config':
-        specifier: ^5.0.0
-        version: 5.0.0(eslint-plugin-storybook@11.1.0(eslint@10.17.0(jiti@1.21.7)(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@7.1.2))(oxfmt@0.84.0)(oxlint@1.99.0)(tsrs@7.1.0)
+        specifier: ^6.0.0
+        version: 6.0.0(eslint-plugin-storybook@11.1.0(eslint@10.17.0(jiti@1.21.7)(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@7.1.2))(oxfmt@0.84.0)(oxlint@1.99.0)(tsrs@7.1.0)
       '@viclafouch/tsconfig':
-        specifier: ^1.1.0
-        version: 1.1.0(@types/node@26.6.12)
+        specifier: ^2.0.0
+        version: 2.0.0(@types/node@26.6.12)
       '@vitejs/plugin-react':
         specifier: ^6.4.0
         version: 6.4.0(oxc-transform-react@0.164.0)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@1.21.7)(terser@5.51.4)(yaml@2.9.1))
@@ -346,8 +346,8 @@ importers:
         specifier: ^3.10.2
         version: 3.10.2(@swc/core@1.16.32)(@swc/html@1.16.32)(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.35)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@8.1.1)(svgo@3.3.5)
       '@viclafouch/tsconfig':
-        specifier: ^1.1.0
-        version: 1.1.0(@types/node@26.6.12)
+        specifier: ^2.0.0
+        version: 2.0.0(@types/node@26.6.12)
       afdocs:
         specifier: ^0.24.0
         version: 0.24.0(supports-color@8.1.1)
@@ -3897,19 +3897,19 @@ packages:
   '@ungap/structured-clone@1.4.1':
     resolution: {integrity: sha512-Xbfi8Fb8nlnv2fxnjYiTB2lBaeXxMK6v7n+mQsSAZ6F1I8GA8Bv5j01/rjIPswXU2tRL34ZdWBqMYDpGxPpNcA==}
 
-  '@viclafouch/fallow-config@1.1.0':
-    resolution: {integrity: sha512-dsUEzpKqhToTizEzXfxppp09gCIXICA5b7PPuxoleaH3cxgm874itDqjxNGzSpYAbKGcugkSMm8xNcI3u1ca1w==}
+  '@viclafouch/fallow-config@1.2.0':
+    resolution: {integrity: sha512-yEQEiOE12MJvdvCjJza3V8eWn1Xl8lYn8X6lh04JsUROwevSgATJuuko6c9NBN3tqF8sjtCX/EyuBtoR19GALw==}
     engines: {node: '>=26'}
     peerDependencies:
       fallow: '>= 4.0.1'
 
-  '@viclafouch/oxc-config@5.0.0':
-    resolution: {integrity: sha512-F/D+kKIiWXHhhao0sxExjv0dGAV0pDUjz0X9wvN7kYjbtEvxk99yIStj35peTZnc3An/KD2zEWEsY3DQ7mJ6qg==}
+  '@viclafouch/oxc-config@6.0.0':
+    resolution: {integrity: sha512-x0Ezo4yqgcKtV/O9+icb6TzG6WWw+I/30JLI+wO7mj1NnHJprmKoLiR2teO5DjAqE2BXDRbC8djOWwPZ8kmbMw==}
     engines: {node: '>=26'}
     peerDependencies:
       '@inlang/paraglide-js': '>= 2.29'
       '@tanstack/eslint-plugin-query': '>= 5'
-      '@tanstack/eslint-plugin-router': '>= 1.162'
+      '@tanstack/eslint-plugin-router': '>= 1.163'
       eslint-plugin-playwright: '>= 2'
       eslint-plugin-react-native: '>= 5'
       eslint-plugin-storybook: '>= 11.1'
@@ -3938,8 +3938,8 @@ packages:
       oxfmt:
         optional: true
 
-  '@viclafouch/tsconfig@1.1.0':
-    resolution: {integrity: sha512-n3oo4BHtqU2Fu/3UOe/oQurWco+iosfRW2zf9HWpEAEroqUsOKpGrNrzgXBl3FfmqOw8njPHc+2l6a2NKPjniw==}
+  '@viclafouch/tsconfig@2.0.0':
+    resolution: {integrity: sha512-fFiBMZ38hW3GPaKxqwjfVJxNs7dagkpzTBQYkuZ89tN7Qn5hCo/Dqlot6ZAVO/aLXN0poE2+h2iNorg5v/ZF2w==}
     engines: {node: '>=26'}
     peerDependencies:
       '@types/node': '>= 26'
@@ -12209,7 +12209,7 @@ snapshots:
 
   '@types/sax@1.2.7':
     dependencies:
-      '@types/node': 17.0.45
+      '@types/node': 26.6.12
 
   '@types/send@0.17.6':
     dependencies:
@@ -12368,11 +12368,11 @@ snapshots:
 
   '@ungap/structured-clone@1.4.1': {}
 
-  '@viclafouch/fallow-config@1.1.0(fallow@4.0.1)':
+  '@viclafouch/fallow-config@1.2.0(fallow@4.0.1)':
     dependencies:
       fallow: 4.0.1
 
-  '@viclafouch/oxc-config@5.0.0(eslint-plugin-storybook@11.1.0(eslint@10.17.0(jiti@1.21.7)(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@7.1.2))(oxfmt@0.84.0)(oxlint@1.99.0)(tsrs@7.1.0)':
+  '@viclafouch/oxc-config@6.0.0(eslint-plugin-storybook@11.1.0(eslint@10.17.0(jiti@1.21.7)(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@7.1.2))(oxfmt@0.84.0)(oxlint@1.99.0)(tsrs@7.1.0)':
     dependencies:
       '@oxlint/plugins': 1.99.0
       oxlint: 1.99.0
@@ -12382,7 +12382,7 @@ snapshots:
       eslint-plugin-storybook: 11.1.0(eslint@10.17.0(jiti@1.21.7)(supports-color@8.1.1))(supports-color@8.1.1)(tsrs@7.1.0)(typescript@7.1.2)
       oxfmt: 0.84.0
 
-  '@viclafouch/tsconfig@1.1.0(@types/node@26.6.12)':
+  '@viclafouch/tsconfig@2.0.0(@types/node@26.6.12)':
     optionalDependencies:
       '@types/node': 26.6.12
 
