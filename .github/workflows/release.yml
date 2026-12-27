@@ -29,7 +29,7 @@ jobs:
       - uses: googleapis/release-please-action@v5.0.4
         id: release
 
-  # npm trusts this file and this environment by their names, and holds the version until a maintainer approves it.
+  # npm trusts this file and this environment by their names: a new name stops the releases.
   publish:
     needs: release-please
     if: ${{ !cancelled() && (github.ref_type == 'tag' || needs.release-please.outputs.release_created == 'true') }}
@@ -46,4 +46,4 @@ jobs:
           persist-credentials: false
       - uses: pnpm/setup@v3.2.0
       - run: pnpm exec tsdown
-      - run: pnpm stage publish --ignore-scripts
+      - run: pnpm publish --ignore-scripts

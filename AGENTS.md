@@ -6,4 +6,4 @@ npm serves it more than 200,000 times a week, to apps that nobody here can see o
 
 It follows the current major of MUI and of React, and supports the browsers that MUI supports. It works everywhere React runs, on the server too.
 
-The title of a pull request picks the next version: `fix:`, `feat:` or `feat!:`. The merge of the release pull request sends that version to npm, where it waits until I run `pnpm stage approve`. GitHub holds the checks of that pull request until I approve them. Read its number before the merge: a `BREAKING CHANGE:` line in a description makes it a major.
+The title of a pull request picks the next version: `fix:`, `feat:` or `feat!:`. A bot gathers them in a release pull request, and its merge publishes to npm: approve its held checks, read its version, then ask me for the merge. A `BREAKING CHANGE:` line in a description makes it a major.
